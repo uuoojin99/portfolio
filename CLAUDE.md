@@ -27,9 +27,11 @@ project-network.html    기업 네트워크 프로젝트 전체 상세 페이지
 project-ad.html         Active Directory 프로젝트 전체 상세 페이지
 favicon.svg
 css/
+  theme.css             공용 디자인 시스템: 다크/라이트 토큰, 배경 효과, 플로팅 헤더, 테마 토글, 버튼, 등장 모션, 푸터 (세 페이지 공통)
   project.css           상세 페이지 공용 스타일
   modal.css             프로젝트 모달(인터랙티브 토폴로지) 스타일
 js/
+  theme.js              라이트/다크 전환(localStorage 저장, 첫 방문 OS 설정), 헤더 스크롤 블러, 모바일 메뉴
   project.js            상세 페이지: 스크롤 등장, 목차 활성화
   topology-data.js      모달용 장비·링크·시나리오 데이터 (발표 자료 기준)
   modal.js              모달 동작: 노드 선택, 하이라이트, 패킷 시나리오, 필터, 장애 재현, 모바일 시트
@@ -37,17 +39,23 @@ images/
   topology-pkt.jpg      기업 네트워크 토폴로지 (발표 자료 캡처)
   topology-ad.jpg       AD 토폴로지 (발표 자료 캡처)
 ```
-- index.html의 디자인 CSS·JS는 파일 안에 인라인으로 들어 있다 (승인된 Home 시안을 이어받음).
+- index.html의 페이지 전용 CSS·JS는 파일 안에 인라인으로 들어 있다. 공용 토큰과 헤더는 css/theme.css.
+- 각 페이지 <head>의 짧은 인라인 스크립트가 첫 렌더 전에 data-theme를 정해 깜빡임을 막는다.
 - 프로젝트 카드 클릭 → 모달(분할형: 왼쪽 SVG 토폴로지, 오른쪽 설명 패널, 아래 콘솔).
   모달 하단 "전체 상세 페이지 보기"로 project-*.html 이동. Ctrl/⌘ 클릭은 상세 페이지로 바로 이동.
 - 모달 내용을 고치려면 js/topology-data.js만 수정하면 된다.
 
 ## 디자인 시스템
-- 컨셉: NOC(네트워크 관제실). 링크 상태등, 흐르는 패킷, CLI 출력
-- 다크 테마 고정
-- 색상: --bg #0B1120 / --bg2 #0E1628 / --sf #111A2E / --line #1E2A44 / --ink #E6EDF7 / --mut #8B9BB4
-  --pri #22D3EE (시안, 포인트) / --ok #34D399 (완료·Link Up) / --warn #FBBF24 (진행 중·VPN)
-- 간격 4px 단위, 최대 너비 1200px, 카드 radius 12px, 버튼 8px, 태그 999px
+- 컨셉: Premium Dark Tech / NOC(네트워크 관제실). 링크 상태등, 흐르는 패킷, CLI 출력
+- 다크(기본) + 라이트 모드. 색은 반드시 css/theme.css의 토큰(var(--…))으로 쓴다. 고정 색 금지
+- 다크: --bg #070B14 / --sf #0D1422 / --line 반투명 흰색 8% / --ink #E8EEF7 / --mut #8B9AB2
+  --pri #22D3EE (시안) / --pri2 #3B82F6 (블루) / --ok #34D399 / --warn #FBBF24 / --bad #F87171
+- 라이트: --bg #F4F6FA / --sf #FFFFFF / --line #E2E8F0 / --ink #0F172A / --mut #53627A
+  --pri #0369A1 / --pri2 #2563EB / --ok #047857 / --warn #B45309 / --bad #DC2626
+- 터미널·CLI 블록(--term-*)은 두 모드 모두 어두운 콘솔로 유지
+- 배경: 고정 레이어 .amb (Glow 2 + Grid + 흐린 빛 3). transform/opacity만 애니메이션, 모바일·동작 줄이기에서는 정지
+- 모션 토큰: --ease, --t1 .2s / --t2 .35s / --t3 .7s
+- 간격 4px 단위, 최대 너비 1200px, 카드 radius 12~16px(--r, --r-lg), 버튼 10px, 태그 999px
 - 기술 수준을 퍼센트 막대로 표시하지 않고, "사용 프로젝트"로 연결한다
 - 임시 값은 `.placeholder`(노란 점선) 또는 `.todo`로 화면에 표시한다
 
@@ -81,6 +89,7 @@ images/
 - [x] 프로젝트 상세 페이지 2개
 - [x] 프로젝트 모달 · 인터랙티브 토폴로지
 - [x] 폴더 정리: Astro 뼈대 · 시안 삭제, HTML 방식으로 확정
+- [x] 디자인 전면 개선: 라이트/다크 모드, 배경 효과, 플로팅 헤더, 카드·섹션 정리 (2026-12-08)
 - [ ] 임시 값 채우기
 - [ ] 도메인·호스팅 결정 → AWS 구성 → GitHub Actions 배포
 

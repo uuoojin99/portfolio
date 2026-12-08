@@ -5,61 +5,175 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이우진 · Network Engineer</title>
 <meta name="description" content="네트워크 인프라 엔지니어 이우진의 포트폴리오 — 기업 네트워크, Active Directory, Linux·Docker·AWS 실습">
+<meta name="theme-color" content="#070B14">
+<!-- 테마를 첫 렌더 전에 정해 깜빡임을 막는다: 저장된 선택 → 없으면 OS 설정 -->
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.theme=t;d.classList.add('js')})()</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/modal.css">
 <style>
 /* VOICE: 침착하고 정확한 엔지니어의 관제실. 과장 없이, 신호는 분명하게.
    IDEA: NOC 관제 화면 — 링크 상태등, 흐르는 패킷, CLI 출력.
-   PICTURE: 기업망 토폴로지 위로 패킷이 흐르고, 아래 콘솔이 show 명령을 타이핑.
-   COLOUR/TYPE: 딥 네이비 바탕 · 시안 신호 · 초록 Link-Up · 호박색 준비중 / Pretendard + JetBrains Mono(CLI 전용).
-   LAYOUT: 히어로(소개 + 관제 패널) → 프로젝트 3 → 기술 → traceroute 자격증 → 연락. */
-:root{color-scheme:dark;--bg:#0B1120;--bg2:#0E1628;--sf:#111A2E;--line:#1E2A44;--ink:#E6EDF7;--mut:#8B9BB4;--pri:#22D3EE;--ok:#34D399;--warn:#FBBF24;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Pretendard Variable',Pretendard,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
-.band{padding:clamp(56px,8vw,104px) 0}
-h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
-.lead{color:var(--mut);margin:10px 0 0;max-width:60ch}
-.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-.js .rv.in{opacity:1;transform:none}
-.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;font-family:inherit}
-.btn:hover{transform:translateY(-2px);border-color:var(--pri)}
-.btn.pri{background:var(--pri);color:#04202a;border-color:var(--pri)}
-.btn.pri:hover{box-shadow:0 8px 28px -8px rgba(34,211,238,.6)}
-.btn:focus-visible,a:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
-.rip{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.45);animation:rip .6s ease-out forwards;pointer-events:none}
-@keyframes rip{to{transform:scale(4);opacity:0}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.pk{display:none}}
+   공용 토큰·헤더·버튼·배경은 css/theme.css, 아래는 메인 페이지 전용 스타일. */
+
+/* ---------- 섹션 공통 ---------- */
+.band{position:relative;padding:clamp(72px,10vw,128px) 0}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:700;line-height:1.15;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.lead{color:var(--mut);font-size:clamp(16px,1.5vw,17px);margin:14px 0 0;max-width:62ch}
+.note{margin-top:18px;font-size:13px;color:var(--dim)}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:44px}
+.card-base{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--glass);box-shadow:var(--shadow-sm),var(--hl);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* ---------- 히어로 ---------- */
+.hero{position:relative;overflow-x:clip;padding:clamp(48px,8vw,104px) 0 clamp(64px,8vw,112px)}
+.hero::before{content:"";position:absolute;right:-6%;top:-4%;width:min(820px,90vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--amb1),transparent 72%);pointer-events:none}
+.hg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(36px,5vw,72px);align-items:center}
+.st{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 12px;border:1px solid var(--ok-line);border-radius:999px;font-size:13.5px;font-weight:500;color:var(--ok);background:var(--ok-soft)}
+.st i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:led 2.4s infinite}
+.hero h1{margin:26px 0 0;font-size:clamp(50px,7.4vw,84px);font-weight:800;line-height:1;letter-spacing:-.045em}
+.hero h1 small{display:block;margin-top:14px;font-size:clamp(18px,2vw,22px);font-weight:500;letter-spacing:-.01em;color:var(--mut)}
+.role{display:inline-block;margin:26px 0 0;font-size:clamp(19px,2.2vw,24px);font-weight:700;letter-spacing:-.015em}
+.one{font-size:clamp(17px,1.7vw,19px);line-height:1.7;color:var(--ink2);margin:12px 0 0;max-width:34ch;text-wrap:balance}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.stats{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr);gap:10px;margin:40px 0 0;padding:0;list-style:none;max-width:560px}
+.stats li{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:16px 18px;border-radius:var(--r)}
+.stats b{font:700 30px/1 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.stats b.sm{font-size:16px;line-height:1.3;letter-spacing:-.01em}
+.stats span{font-size:13px;color:var(--mut)}
+
+.panel{position:relative;border-radius:18px;background:var(--glass2);border:1px solid var(--line);box-shadow:var(--shadow-lg),var(--hl),0 0 140px -50px var(--pri);overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--pri-line),transparent)}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);font:12.5px var(--mono);color:var(--mut)}
+.pbar span{display:flex;gap:6px;align-items:center}
+.pbar em{font-style:normal;color:var(--ok)}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line2);display:inline-block}
+.topo{display:block;width:100%;height:auto;padding:10px 10px 0}
+.topo .nd rect{fill:var(--node);stroke:var(--node-line);stroke-width:1.2;transition:stroke var(--t1),fill var(--t1)}
+.topo .nd:hover rect{stroke:var(--pri);fill:var(--node-hover)}
+.topo .nd text{fill:var(--ink);font:500 12px var(--mono)}
+.topo .lk{stroke:var(--link);stroke-width:1.6;fill:none}
+.topo .vpn{stroke:var(--warn);stroke-dasharray:5 5;opacity:.8;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.topo .el{fill:var(--mut);font:11px var(--mono)}
+.topo .led{fill:var(--ok)}
+.topo .pk{fill:var(--pri);filter:drop-shadow(0 0 4px var(--pri))}
+.topo .pk.w{fill:var(--warn);filter:drop-shadow(0 0 4px var(--warn))}
+.term{height:156px;margin:6px 14px 14px;padding:12px 16px;border-radius:12px;background:var(--term-bg);border:1px solid var(--term-line);font:13px/1.6 var(--mono);color:var(--term-ink);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.term div{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.term .p{color:var(--term-pri)}.term .g{color:var(--term-ok)}
+.cur{display:inline-block;width:8px;height:15px;background:var(--term-pri);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}.one{max-width:none}.hero::before{top:30%}}
+@media(max-width:520px){.topo .el{display:none}.term{font-size:12px;height:140px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats li:last-child{grid-column:1/-1}}
+
+/* ---------- About ---------- */
+.ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,32px);margin-top:44px;align-items:stretch}
+.bio{padding:clamp(22px,3vw,32px)}
+.bio h3{margin:0 0 14px;font-size:20px;letter-spacing:-.015em}
+.bio p{margin:0 0 12px;color:var(--mut)}
+.kv{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
+.kv li{display:flex;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv li:last-child{border-bottom:0;padding-bottom:0}
+.kv b{flex:none;width:6.4em;font-weight:600;color:var(--ink)}
+.kv span{color:var(--mut)}
+.road{display:flex;flex-direction:column}
+.sub{margin:0 0 12px;font:12.5px var(--mono);color:var(--mut)}
+.tr{flex:1;overflow:hidden}
+.trh{padding:15px 22px;border-bottom:1px solid var(--line);font:13.5px var(--mono);color:var(--mut)}
+.trh b{color:var(--pri);font-weight:600}
+.hop{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.hop:last-child{border-bottom:0}
+.hop .n{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);font:600 13px var(--mono);color:var(--mut)}
+.hop.ok .n{border-color:var(--ok-line);color:var(--ok);background:var(--ok-soft)}
+.hop h3{margin:0;font-size:17px;letter-spacing:-.01em}
+.hop p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.hop .s{display:flex;align-items:center;gap:8px;font:13px var(--mono);white-space:nowrap}
+.hop.ok .s{color:var(--ok)}
+.hop.pend .s{color:var(--warn)}
+.hop.pend .s i{font-style:normal;animation:blink 1.4s steps(1) infinite}
+.js .hop{opacity:0;transform:translateX(-12px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.js .tr.in .hop{opacity:1;transform:none}
+.js .tr.in .hop:nth-child(3){transition-delay:.2s}.js .tr.in .hop:nth-child(4){transition-delay:.4s}
+@media(max-width:900px){.ag{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.hop{grid-template-columns:30px minmax(0,1fr);gap:4px 14px;padding:16px 18px}.hop .s{grid-column:2}}
+
+/* ---------- 프로젝트 카드 ---------- */
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{position:relative;isolation:isolate;display:flex;flex-direction:column;padding:28px;overflow:hidden;transition:transform var(--t2) var(--ease),border-color var(--t2) var(--ease),box-shadow var(--t2) var(--ease)}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),var(--pri-soft),transparent 60%);opacity:0;transition:opacity var(--t2) var(--ease)}
+.card::after{content:"";position:absolute;inset:0 24px auto;height:1px;background:linear-gradient(90deg,transparent,var(--pri),transparent);opacity:0;transition:opacity var(--t2) var(--ease)}
+a.card:hover,a.card:focus-visible{transform:translateY(-5px);border-color:var(--pri-line);box-shadow:var(--shadow),var(--glow)}
+a.card:hover::before,a.card:hover::after,a.card:focus-visible::before{opacity:1}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cat{font:600 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.bdg.ok i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.card h3{font-size:21px;line-height:1.35;letter-spacing:-.02em;margin:18px 0 0}
+.tech{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.tech li{padding:4px 10px;border-radius:999px;border:1px solid var(--pri-line);background:var(--pri-soft);color:var(--pri);font:500 12.5px/1.4 var(--sans)}
+.card p.d{color:var(--mut);font-size:15px;margin:16px 0 20px}
+.pts{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--line)}
+.pts li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.pts b{flex:none;width:6.4em;color:var(--ink);font-weight:600}
+.pts span{color:var(--mut)}
+.pts .tbd span{color:var(--dim);font-style:italic}
+.card .go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);font-weight:600;font-size:14.5px;color:var(--ink);transition:border-color var(--t2) var(--ease),background-color var(--t2) var(--ease),color var(--t2)}
+.card .go::after{content:"→";transition:transform var(--t2) var(--ease)}
+a.card:hover .go{border-color:var(--pri);background:var(--pri);color:var(--pri-ink)}
+a.card:hover .go::after{transform:translateX(4px)}
+.card.wipc{border-style:dashed;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.card.wipc .tech li{border-color:var(--line2);background:transparent;color:var(--mut)}
+@media(max-width:1020px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}.card.wipc{grid-column:1/-1}}
+@media(max-width:680px){.pg{grid-template-columns:minmax(0,1fr)}.card{padding:22px}}
+
+/* ---------- 기술 스택 ---------- */
+.sk{background:var(--band);border-block:1px solid var(--line)}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.grp{display:flex;flex-direction:column;padding:26px;transition:border-color var(--t2) var(--ease),transform var(--t2) var(--ease),box-shadow var(--t2) var(--ease)}
+.grp:hover{border-color:var(--pri-line);transform:translateY(-3px);box-shadow:var(--shadow)}
+.grp h3{display:flex;align-items:center;gap:12px;margin:0;font-size:18px;letter-spacing:-.015em}
+.grp h3 svg{flex:none;width:40px;height:40px;padding:8px;border-radius:11px;border:1px solid var(--pri-line);background:var(--pri-soft);color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 22px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--sf);font-size:14px;line-height:1.4;transition:border-color var(--t1),color var(--t1)}
+.chip:hover{border-color:var(--pri);color:var(--pri)}
+.chip.lr{border-style:dashed;background:transparent;color:var(--mut)}
+.used{font-size:14px;color:var(--mut);margin:auto 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.used b{color:var(--ink);font-weight:600}
+.leg{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:22px}
+.leg span::before{content:"";display:inline-block;width:22px;height:12px;border-radius:999px;border:1px solid var(--line2);margin-right:8px;vertical-align:-1px;background:var(--sf)}
+.leg span.l2::before{border-style:dashed;background:none}
+@media(max-width:1020px){.sg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.sg{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 연락 ---------- */
+.cbox{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,48px);align-items:center;padding:clamp(28px,5vw,56px);border-radius:22px;box-shadow:var(--shadow-lg),var(--hl)}
+.cbox::before{content:"";position:absolute;right:-180px;top:-220px;width:560px;height:560px;border-radius:50%;background:radial-gradient(closest-side,var(--amb1),transparent);pointer-events:none}
+.cbox>*{position:relative}
+.cbox h2{font-size:clamp(28px,4vw,44px)}
+.links{display:grid;gap:12px}
+.lnk{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:14px 16px 14px 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--sf);transition:border-color var(--t2) var(--ease)}
+.lnk:hover{border-color:var(--line2)}
+.lnk small{display:block;color:var(--mut);font-size:12.5px;font-family:var(--mono);letter-spacing:.04em}
+.lnk span{font-weight:600;overflow-wrap:anywhere}
+.tmp{font-style:normal;font-family:var(--sans);color:var(--warn);margin-left:6px}
+.cp{min-height:44px;padding:0 16px;font-size:14px}
+@media(max-width:900px){.cbox{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 토스트 ---------- */
+.toast{position:fixed;left:50%;bottom:24px;z-index:95;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:12px;background:var(--glass2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--pri-line);font-size:15px;box-shadow:var(--shadow-lg);transition:opacity var(--t2),transform var(--t2) var(--ease);pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.pk{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<link rel="stylesheet" href="css/modal.css">
 </head>
 <body>
+<div class="amb" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
 
-<style>
-.hd{position:sticky;top:0;z-index:40;background:rgba(11,17,32,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
-.hd.sc{border-bottom-color:var(--line)}
-.hd .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
-.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--pri);color:var(--pri);font:600 14px var(--mono)}
-.logo i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:led 2s infinite}
-@keyframes led{70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
-.nav{position:relative;display:flex;gap:4px;flex-wrap:wrap}
-.nav a{position:relative;padding:10px 14px;font-size:15px;color:var(--mut);border-radius:8px;transition:color .2s}
-.nav a:hover,.nav a.on{color:var(--ink)}
-.ind{position:absolute;bottom:4px;height:2px;background:var(--pri);border-radius:2px;transition:left .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 10px var(--pri)}
-@media(max-width:600px){.hd .wrap{padding-block:8px}.nav a{padding:8px 10px;font-size:14px}}
-</style>
 <header class="hd" id="hd">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="홈으로"><b>WJ</b>Woojin Lee<i aria-hidden="true"></i></a>
-    <nav class="nav" id="nav" aria-label="주요 메뉴">
+    <nav class="nav ind-nav" id="nav" aria-label="주요 메뉴">
       <a href="#top" class="on">Home</a>
       <a href="#about">About</a>
       <a href="#projects">Projects</a>
@@ -67,62 +181,32 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
       <a href="#contact">Contact</a>
       <span class="ind" id="ind" aria-hidden="true"></span>
     </nav>
+    <div class="hd-act">
+      <button class="ib tg" id="tg" type="button" aria-label="라이트 모드로 전환" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <button class="ib mn" id="mn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav"><span></span></button>
+    </div>
   </div>
 </header>
 
-<style>
-.hero{position:relative;padding:clamp(40px,6vw,80px) 0 clamp(48px,6vw,72px);background:radial-gradient(900px 500px at 85% 10%,rgba(34,211,238,.09),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.35;-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);pointer-events:none}
-.hg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(28px,4vw,56px);align-items:center}
-.st{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(52,211,153,.35);border-radius:999px;font-size:14px;color:var(--ok);background:rgba(52,211,153,.07)}
-.st i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:led 2s infinite}
-.hero h1{margin:20px 0 6px;font-size:clamp(40px,6vw,56px);line-height:1.05;letter-spacing:-.02em}
-.hero h1 small{display:block;font-size:clamp(18px,2vw,22px);font-weight:500;color:var(--mut);letter-spacing:0;margin-top:10px}
-.role{font-size:clamp(18px,2vw,21px);font-weight:600;color:var(--pri);margin:18px 0 0}
-.one{font-size:clamp(17px,1.7vw,19px);margin:10px 0 0;max-width:34ch;text-wrap:balance}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:34px 0 0;padding:0;list-style:none;color:var(--mut);font-size:15px}
-.facts b{color:var(--ink);font-weight:700;margin-right:4px}
-.note{margin-top:18px;font-size:13px;color:#6B7A93}
-.panel{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,rgba(17,26,46,.92),rgba(11,17,32,.92));box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(34,211,238,.04) inset;overflow:hidden}
-.pbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--mut)}
-.pbar span{display:flex;gap:6px;align-items:center}
-.pbar em{font-style:normal;color:var(--ok)}
-.dots i{width:9px;height:9px;border-radius:50%;background:#26334f;display:inline-block}
-.topo{display:block;width:100%;height:auto;padding:8px 8px 0}
-.topo .nd rect{fill:#0F1930;stroke:#2A3A5C;stroke-width:1.2;transition:stroke .25s,fill .25s}
-.topo .nd:hover rect{stroke:var(--pri);fill:#12223D}
-.topo .nd text{fill:var(--ink);font:500 12px var(--mono)}
-.topo .lk{stroke:#2A3A5C;stroke-width:1.6;fill:none}
-.topo .vpn{stroke:var(--warn);stroke-dasharray:5 5;opacity:.75;animation:dash 1.2s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-20}}
-.topo .el{fill:var(--mut);font:11px var(--mono)}
-.topo .led{fill:var(--ok)}
-.pk{fill:var(--pri);filter:drop-shadow(0 0 4px var(--pri))}
-.pk.w{fill:var(--warn);filter:drop-shadow(0 0 4px var(--warn))}
-.term{height:150px;margin:4px 12px 12px;padding:12px 14px;border-radius:10px;background:#070C18;border:1px solid var(--line);font:13px/1.6 var(--mono);color:#B8C4D6;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.term div{white-space:pre;overflow:hidden;text-overflow:ellipsis}
-.term .p{color:var(--pri)}.term .g{color:var(--ok)}
-.cur{display:inline-block;width:8px;height:15px;background:var(--pri);vertical-align:-2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}.one{max-width:none}}
-@media(max-width:520px){.topo .el{display:none}.term{font-size:12px;height:140px}}
-</style>
+<main>
 <section class="hero" id="top">
   <div class="wrap hg">
     <div>
       <span class="st rv"><i aria-hidden="true"></i>Open to work · 신입 지원 중</span>
       <h1 class="rv">이우진<small>Woojin Lee</small></h1>
-      <p class="role rv">Network Infrastructure Engineer</p>
+      <p class="role grad rv">Network Infrastructure Engineer</p>
       <p class="one rv">패킷이 지나는 길을 설계하고, 장애의 원인을 끝까지 추적하는 인프라 엔지니어를 목표로 합니다.</p>
       <div class="cta rv">
-        <a class="btn pri" href="#projects">프로젝트 보기 <span aria-hidden="true">→</span></a>
+        <a class="btn pri" href="#projects">프로젝트 보기 <span class="ar" aria-hidden="true">→</span></a>
         <a class="btn" href="#contact">연락하기</a>
       </div>
-      <ul class="facts rv">
-        <li><b>2</b>완료 프로젝트</li>
-        <li><b>1</b>진행 중</li>
-        <li><b>네트워크관리사 2급</b>보유</li>
+      <ul class="stats rv">
+        <li class="card-base"><b>2</b><span>완료 프로젝트</span></li>
+        <li class="card-base"><b>1</b><span>진행 중</span></li>
+        <li class="card-base"><b class="sm">네트워크관리사 2급</b><span>보유</span></li>
       </ul>
       <p class="note rv">한 줄 소개와 연락처는 임시 예시 문구입니다.</p>
     </div>
@@ -160,43 +244,11 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
   </div>
 </section>
 
-<style>
-.tr{margin-top:36px;border:1px solid var(--line);border-radius:12px;background:#070C18;overflow:hidden}
-.trh{padding:14px 20px;border-bottom:1px solid var(--line);font:14px var(--mono);color:var(--mut)}
-.trh b{color:var(--pri);font-weight:600}
-.hop{display:grid;grid-template-columns:3em minmax(0,1fr) auto;align-items:center;gap:16px;padding:18px 20px;border-bottom:1px solid var(--line)}
-.hop:last-child{border-bottom:0}
-.hop .n{font:600 15px var(--mono);color:var(--mut);text-align:right}
-.hop h3{margin:0;font-size:18px}
-.hop p{margin:2px 0 0;font-size:14px;color:var(--mut)}
-.hop .s{display:flex;align-items:center;gap:8px;font:14px var(--mono);white-space:nowrap}
-.hop.ok .s{color:var(--ok)}
-.hop.pend .s{color:var(--warn)}
-.hop.pend .s i{font-style:normal;animation:blink 1.4s steps(1) infinite}
-.js .hop{opacity:0;transform:translateX(-12px);transition:opacity .5s,transform .5s}
-.js .tr.in .hop{opacity:1;transform:none}
-.js .tr.in .hop:nth-child(3){transition-delay:.25s}.js .tr.in .hop:nth-child(4){transition-delay:.5s}
-@media(max-width:520px){.hop{grid-template-columns:2em minmax(0,1fr);gap:4px 12px}.hop .s{grid-column:2}}
-</style>
-<style>
-.ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);margin-top:36px;align-items:start}
-.bio{padding:26px;border:1px solid var(--line);border-radius:12px;background:var(--sf)}
-.bio h3{margin:0 0 10px;font-size:19px}
-.bio p{margin:0 0 12px;color:var(--mut)}
-.placeholder{border:1px dashed var(--warn);border-radius:8px;padding:12px 14px;color:var(--warn)!important;background:rgba(251,191,36,.05)}
-.kv{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
-.kv li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.kv b{flex:none;width:6.6em;font-weight:600}
-.kv span{color:var(--mut)}
-.ag .tr{margin-top:0}
-.sub{margin:0 0 12px;font:13px var(--mono);color:var(--mut)}
-@media(max-width:900px){.ag{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section class="band" id="about">
   <div class="wrap">
-    <div class="rv"><h2>About</h2><p class="lead">네트워크와 서버 인프라를 직접 설계·구축하고, 동작을 검증하며 배우고 있는 신입 엔지니어입니다.</p></div>
+    <div class="rv"><p class="eyebrow">01 — About</p><h2>About</h2><p class="lead">네트워크와 서버 인프라를 직접 설계·구축하고, 동작을 검증하며 배우고 있는 신입 엔지니어입니다.</p></div>
     <div class="ag">
-      <div class="bio rv">
+      <div class="bio card-base rv">
         <h3>이우진 · Woojin Lee</h3>
         <p class="placeholder">자기소개가 들어갈 자리입니다. (임시: 지원 분야, 관심사, 강점을 직접 작성해 주세요)</p>
         <ul class="kv">
@@ -205,9 +257,9 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
           <li><b>실습 환경</b><span>Cisco Packet Tracer · Windows Server · Linux · Docker · AWS</span></li>
         </ul>
       </div>
-      <div class="rv">
+      <div class="road rv">
         <p class="sub">// 자격증 로드맵</p>
-    <div class="tr rv" id="tr">
+        <div class="tr card-base rv" id="tr">
           <div class="trh">$ traceroute <b>career-path</b></div>
           <div class="hop ok"><span class="n">1</span><div><h3>네트워크관리사 2급</h3><p>네트워크 기초 이론 · 실무</p></div><span class="s">● 취득</span></div>
           <div class="hop pend"><span class="n">2</span><div><h3>리눅스마스터 2급</h3><p>Linux 시스템 관리</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
@@ -218,43 +270,16 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
   </div>
 </section>
 
-<style>
-.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:36px}
-.more{color:var(--pri);font-weight:600;font-size:15px;padding:8px 0}
-.more:hover{text-decoration:underline;text-underline-offset:4px}
-.more.soon{color:var(--mut);font-weight:500}.more.soon:hover{text-decoration:none}
-.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.card{position:relative;display:flex;flex-direction:column;padding:26px;border:1px solid var(--line);border-radius:12px;background:var(--sf);transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s}
-.card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.55);box-shadow:0 20px 50px -24px rgba(34,211,238,.45)}
-.card .top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
-.bdg{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
-.bdg.ok{color:var(--ok);background:rgba(52,211,153,.1)}
-.bdg.wip{color:var(--warn);background:rgba(251,191,36,.1)}
-.bdg.wip i{width:6px;height:6px;border-radius:50%;background:var(--warn);animation:blink 1.2s steps(1) infinite}
-.card h3{font-size:21px;line-height:1.3;margin:16px 0 4px}
-.tool{font-size:14px;color:var(--pri);margin:0}
-.card p.d{color:var(--mut);font-size:15px;margin:12px 0 18px}
-.pts{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
-.pts li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
-.pts b{flex:none;width:6.6em;color:var(--ink);font-weight:600}
-.pts span{color:var(--mut)}
-.pts .tbd span{color:#6B7A93;font-style:italic}
-.card .go{margin-top:auto;display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--ink)}
-.card .go::after{content:"→";transition:transform .25s}
-.card:hover .go::after{transform:translateX(5px)}
-.card.wipc{border-style:dashed}
-@media(max-width:980px){.pg{grid-template-columns:minmax(0,1fr)}.card{padding:22px}}
-</style>
 <section class="band" id="projects">
   <div class="wrap">
     <div class="sh rv">
-      <div><h2>프로젝트</h2><p class="lead">직접 설계하고 구축한 뒤 검증까지 마친 실습입니다. 카드를 누르면 토폴로지를 직접 눌러 보며 장비별 구성과 시나리오를 볼 수 있습니다.</p></div>
+      <div><p class="eyebrow">02 — Projects</p><h2>프로젝트</h2><p class="lead">직접 설계하고 구축한 뒤 검증까지 마친 실습입니다. 카드를 누르면 토폴로지를 직접 눌러 보며 장비별 구성과 시나리오를 볼 수 있습니다.</p></div>
     </div>
     <div class="pg">
-      <a class="card rv" href="project-network.html" data-modal="network" aria-haspopup="dialog">
-        <div class="top"><span>Network</span><span class="bdg ok">✓ 완료</span></div>
+      <a class="card card-base rv" href="project-network.html" data-modal="network" aria-haspopup="dialog">
+        <div class="top"><span class="cat">Network</span><span class="bdg ok"><i aria-hidden="true"></i>완료</span></div>
         <h3>기업 네트워크 구축 실습</h3>
-        <p class="tool">Cisco Packet Tracer</p>
+        <ul class="tech" aria-label="사용 도구"><li>Cisco Packet Tracer</li></ul>
         <p class="d">기업망 토폴로지를 설계하고, 네트워크 핵심 기술을 하나씩 직접 구성하고 동작을 검증했습니다.</p>
         <ul class="pts">
           <li><b>VLAN</b><span>부서별 네트워크 분리</span></li>
@@ -264,10 +289,10 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         </ul>
         <span class="go">토폴로지 열기</span>
       </a>
-      <a class="card rv" href="project-ad.html" data-modal="ad" aria-haspopup="dialog">
-        <div class="top"><span>Server · Security</span><span class="bdg ok">✓ 완료</span></div>
+      <a class="card card-base rv" href="project-ad.html" data-modal="ad" aria-haspopup="dialog">
+        <div class="top"><span class="cat">Server · Security</span><span class="bdg ok"><i aria-hidden="true"></i>완료</span></div>
         <h3>Active Directory 기반 인프라 구축</h3>
-        <p class="tool">Windows Server · PowerShell</p>
+        <ul class="tech" aria-label="사용 도구"><li>Windows Server</li><li>PowerShell</li></ul>
         <p class="d">AD로 내부망을 중앙에서 관리하고, 서버 운영부터 보안과 자동화까지 운영 전반을 구성했습니다.</p>
         <ul class="pts">
           <li><b>중앙 관리</b><span>계정 · 권한 관리</span></li>
@@ -277,10 +302,10 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         </ul>
         <span class="go">토폴로지 열기</span>
       </a>
-      <article class="card wipc rv">
-        <div class="top"><span>Linux · Cloud</span><span class="bdg wip"><i></i>진행 중</span></div>
+      <article class="card card-base wipc rv">
+        <div class="top"><span class="cat">Linux · Cloud</span><span class="bdg wip"><i aria-hidden="true"></i>진행 중</span></div>
         <h3>Linux · Docker · AWS 웹서버 운영</h3>
-        <p class="tool">Linux · Docker · AWS</p>
+        <ul class="tech" aria-label="사용 도구"><li>Linux</li><li>Docker</li><li>AWS</li></ul>
         <p class="d">리눅스 서버 위에 컨테이너 기반 웹 서비스를 올리고, 클라우드 환경에서 운영하는 프로젝트를 진행하고 있습니다.</p>
         <ul class="pts">
           <li><b>Linux</b><span>서버 기본 구성</span></li>
@@ -293,38 +318,21 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
   </div>
 </section>
 
-<style>
-.sk{background:var(--bg2);border-block:1px solid var(--line)}
-.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
-.grp{padding:24px;border-radius:12px;border:1px solid var(--line);background:rgba(17,26,46,.6)}
-.grp h3{display:flex;align-items:center;gap:10px;margin:0;font-size:19px}
-.grp h3 svg{flex:none;width:28px;height:28px;color:var(--pri)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--sf);font-size:14px;transition:border-color .2s,color .2s}
-.chip:hover{border-color:var(--pri);color:var(--pri)}
-.chip.lr{border-style:dashed;color:var(--mut)}
-.used{font-size:14px;color:var(--mut);margin:0;padding-top:14px;border-top:1px solid var(--line)}
-.used b{color:var(--ink);font-weight:600}
-.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:18px}
-.leg span::before{content:"";display:inline-block;width:22px;height:12px;border-radius:999px;border:1px solid var(--line);margin-right:8px;vertical-align:-1px;background:var(--sf)}
-.leg span.l2::before{border-style:dashed;background:none}
-@media(max-width:980px){.sg{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section class="band sk" id="skills">
   <div class="wrap">
-    <div class="rv"><h2>기술 스택</h2><p class="lead">기술 이름만 나열하지 않고, 그 기술을 실제로 써 본 프로젝트와 함께 보여줍니다.</p></div>
+    <div class="rv"><p class="eyebrow">03 — Skills</p><h2>기술 스택</h2><p class="lead">기술 이름만 나열하지 않고, 그 기술을 실제로 써 본 프로젝트와 함께 보여줍니다.</p></div>
     <div class="sg">
-      <div class="grp rv">
+      <div class="grp card-base rv">
         <h3><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="9" width="22" height="10" rx="2"/><path d="M7 14h2M11 14h2M15 14h2"/><circle cx="21" cy="14" r="1" fill="currentColor"/></svg>Network</h3>
         <div class="chips"><span class="chip">VLAN</span><span class="chip">OSPF</span><span class="chip">NAT</span><span class="chip">VPN</span><span class="chip">Cisco IOS CLI</span><span class="chip">Packet Tracer</span></div>
         <p class="used"><b>사용 프로젝트</b> · 기업 네트워크 구축 실습</p>
       </div>
-      <div class="grp rv">
+      <div class="grp card-base rv">
         <h3><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="18" height="9" rx="2"/><rect x="5" y="16" width="18" height="9" rx="2"/><circle cx="9" cy="7.5" r="1" fill="currentColor"/><circle cx="9" cy="20.5" r="1" fill="currentColor"/></svg>Windows Server</h3>
         <div class="chips"><span class="chip">Active Directory</span><span class="chip">계정 · 권한 관리</span><span class="chip">파일 서버</span><span class="chip">웹 서버</span><span class="chip">이중화</span><span class="chip">인증서 · 백업</span><span class="chip">모니터링</span><span class="chip">PowerShell</span></div>
         <p class="used"><b>사용 프로젝트</b> · Active Directory 기반 인프라 구축</p>
       </div>
-      <div class="grp rv">
+      <div class="grp card-base rv">
         <h3><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 21h13a5 5 0 0 0 .6-9.96A7 7 0 0 0 8.2 11.2 5 5 0 0 0 8 21z"/></svg>Linux · Cloud</h3>
         <div class="chips"><span class="chip lr">Linux</span><span class="chip lr">Docker</span><span class="chip lr">AWS</span></div>
         <p class="used"><b>사용 프로젝트</b> · Linux · Docker · AWS 웹서버 운영 (진행 중)</p>
@@ -334,45 +342,30 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
   </div>
 </section>
 
-
-<style>
-.ct{position:relative;overflow:hidden;background:linear-gradient(135deg,#0E2233,#0B1120 60%);border-top:1px solid var(--line)}
-.ct::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(34,211,238,.18);box-shadow:0 0 0 60px rgba(34,211,238,.03),0 0 0 120px rgba(34,211,238,.02);pointer-events:none}
-.cg{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
-.ct h2{font-size:clamp(28px,4vw,40px)}
-.links{display:grid;gap:12px}
-.lnk{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:rgba(17,26,46,.8)}
-.lnk small{display:block;color:var(--mut);font-size:13px}
-.lnk span{font-weight:600;overflow-wrap:anywhere}
-.tmp{font-style:normal;color:var(--warn);margin-left:6px}
-.cp{min-height:44px;padding:0 14px;font-size:14px}
-@media(max-width:900px){.cg{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band ct" id="contact">
-  <div class="wrap cg">
-    <div class="rv">
-      <h2>함께 일할 팀을 찾고 있습니다</h2>
-      <p class="lead">네트워크와 서버 인프라를 안정적으로 운영하는 엔지니어로 성장하고 싶습니다. 편하게 연락 주세요.</p>
-      <div class="cta"><a class="btn pri" href="mailto:woojin.lee@example.com">이메일 보내기 <span aria-hidden="true">→</span></a></div>
-      <p class="note">이메일 주소는 임시 값입니다. 실제 주소로 바꿔야 합니다.</p>
-    </div>
-    <div class="links rv">
-      <div class="lnk"><div><small>Email <em class="tmp">임시</em></small><span id="mail">woojin.lee@example.com</span></div><button class="btn cp" id="copy" type="button">복사</button></div>
-      <div class="lnk"><div><small>GitHub</small><span>추가 예정</span></div></div>
-      <div class="lnk"><div><small>Resume</small><span>PDF 준비 중</span></div></div>
+<section class="band" id="contact">
+  <div class="wrap">
+    <div class="cbox card-base rv">
+      <div>
+        <p class="eyebrow">04 — Contact</p>
+        <h2>함께 일할 팀을 찾고 있습니다</h2>
+        <p class="lead">네트워크와 서버 인프라를 안정적으로 운영하는 엔지니어로 성장하고 싶습니다. 편하게 연락 주세요.</p>
+        <div class="cta"><a class="btn pri" href="mailto:woojin.lee@example.com">이메일 보내기 <span class="ar" aria-hidden="true">→</span></a></div>
+        <p class="note">이메일 주소는 임시 값입니다. 실제 주소로 바꿔야 합니다.</p>
+      </div>
+      <div class="links">
+        <div class="lnk"><div><small>Email <em class="tmp">임시</em></small><span id="mail">woojin.lee@example.com</span></div><button class="btn cp" id="copy" type="button">복사</button></div>
+        <div class="lnk"><div><small>GitHub</small><span>추가 예정</span></div></div>
+        <div class="lnk"><div><small>Resume</small><span>PDF 준비 중</span></div></div>
+      </div>
     </div>
   </div>
 </section>
+</main>
 
-<style>
-.ft{padding:28px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
-.ft .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:24px;z-index:95;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:10px;background:var(--sf);border:1px solid var(--pri);font-size:15px;box-shadow:0 18px 40px -16px rgba(0,0,0,.8);transition:opacity .3s,transform .3s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-</style>
 <footer class="ft"><div class="wrap"><span>© 2026 이우진 Woojin Lee</span><span>Network Infrastructure Engineer</span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/theme.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -382,19 +375,19 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{if(el.closest('.hero'))el.style.transitionDelay=(i*80)+'ms';io.observe(el)});
 
-/* 헤더 */
-const hd=$('#hd');addEventListener('scroll',()=>hd.classList.toggle('sc',scrollY>8),{passive:true});
-
-/* 네비 인디케이터 */
+/* 네비 인디케이터: 현재 메뉴 뒤로 미끄러지는 알약 */
 const nav=$('#nav'),ind=$('#ind');
-const place=a=>{ind.style.left=a.offsetLeft+12+'px';ind.style.width=a.offsetWidth-24+'px';ind.style.top=a.offsetTop+a.offsetHeight-6+'px'};
+const place=a=>{if(!a)return;ind.style.left=a.offsetLeft+'px';ind.style.top=a.offsetTop+'px';ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px'};
 const active=()=>nav.querySelector('a.on');
 nav.querySelectorAll('a').forEach(a=>{a.addEventListener('mouseenter',()=>place(a));a.addEventListener('focus',()=>place(a))});
 nav.addEventListener('mouseleave',()=>place(active()));
 const ro=new ResizeObserver(()=>place(active()));ro.observe(nav);
 
 /* 리플 */
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span');s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650)});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b||reduce)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span');s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650)});
+
+/* 카드: 마우스 위치를 따라가는 은은한 빛 */
+if(matchMedia('(hover: hover)').matches)document.querySelectorAll('a.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}));
 
 /* 토스트 */
 const toast=$('#toast');let tt;
@@ -403,7 +396,7 @@ const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=
 /* 스크롤 위치에 따라 메뉴 활성화 */
 const links=[...nav.querySelectorAll('a')];
 const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
-const spy=()=>{const y=scrollY+innerHeight*.35;let k=0;secs.forEach((s,i)=>{if(s&&s.offsetTop<=y)k=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;links.forEach((a,i)=>a.classList.toggle('on',i===k));if(!nav.matches(':hover'))place(active())};
+const spy=()=>{const y=scrollY+innerHeight*.35;let k=0;secs.forEach((s,i)=>{if(s&&s.offsetTop<=y)k=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;links.forEach((a,i)=>{a.classList.toggle('on',i===k);if(i===k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});if(!nav.matches(':hover'))place(active())};
 addEventListener('scroll',spy,{passive:true});spy();
 
 /* 이메일 복사 */
@@ -411,7 +404,7 @@ $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writ
 
 /* 패킷 애니메이션 */
 const flows=[['l1',0,2.2,''],['l3',.4,1.8,''],['l4',.9,2,''],['l7',1.6,1.6,''],['l5',.2,2,''],['l9',1,1.6,''],['l8',2.2,1.6,'r'],['l6',.6,1.6,'r'],['l2',0,2.4,'w'],['l2',1.2,2.4,'w r'],['l1',1.3,2.2,'r']];
-if(!reduce)$('#pks').innerHTML=flows.map(([id,b,d,f])=>`<circle class="pk ${f.includes('w')?'w':''}" r="3.6"><animateMotion dur="${d}s" begin="${b}s" repeatCount="indefinite"${f.includes('r')?' keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}><mpath href="#${id}"/></animateMotion></circle>`).join('');
+if(!reduce)$('#pks').innerHTML=flows.map(([id,b,d,f])=>`<circle class="pk ${f.includes('w')?'w':''}" r="3.6" visibility="hidden"><set attributeName="visibility" to="visible" begin="${b}s"/><animateMotion dur="${d}s" begin="${b}s" repeatCount="indefinite"${f.includes('r')?' keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}><mpath href="#${id}"/></animateMotion></circle>`).join('');
 
 /* 터미널 타이핑 */
 const term=$('#term');

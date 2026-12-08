@@ -264,7 +264,7 @@
     setGrab('▶ ' + scen.label);
     if (scen.kind === 'packet') {
       body.innerHTML = `<h3>▶ ${esc(scen.label)}</h3><p class="pm-role">발표 자료의 설정과 검증 출력을 바탕으로 패킷 경로를 보여 줍니다.</p>
-        <div class="pm-sec"><h4>경로</h4>${scen.runs.map((r) => `<p class="pm-role" style="margin-top:4px">${r.path.map((p) => esc(byId(p).label)).join(' → ')} <b style="color:${r.result === 'ok' ? 'var(--ok)' : '#F87171'}">${r.result === 'ok' ? '✓ 도달' : '✕ 차단'}</b></p>`).join('')}</div>
+        <div class="pm-sec"><h4>경로</h4>${scen.runs.map((r) => `<p class="pm-role" style="margin-top:4px">${r.path.map((p) => esc(byId(p).label)).join(' → ')} <b style="color:${r.result === 'ok' ? 'var(--ok)' : 'var(--bad)'}">${r.result === 'ok' ? '✓ 도달' : '✕ 차단'}</b></p>`).join('')}</div>
         <div class="pm-act"><button class="pm-btn pri" type="button" data-replay>다시 재생</button><button class="pm-btn" type="button" data-summary>요약</button></div>`;
       body.querySelector('[data-replay]').addEventListener('click', () => startScenario(id));
       openSheet();
