@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Directory 기반 인프라 구축 · 이우진</title>
+<meta name="description" content="Windows Server 2022로 부모·자식 도메인을 구축하고 계정·권한 중앙 관리, DC 이중화, 백업, KISA 보안 점검, PowerShell 자동화까지 운영 체계를 만든 프로젝트">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/project.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hd">
+  <div class="wrap">
+    <a class="logo" href="index.html#top" aria-label="홈으로"><b>WJ</b>Woojin Lee<i aria-hidden="true"></i></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#top">Home</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#projects" class="on" aria-current="page">Projects</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="ph">
+  <div class="wrap">
+    <a class="back" href="index.html#projects">← 프로젝트 목록</a>
+    <p class="crumb">~/projects/<b>active-directory</b></p>
+    <h1>Active Directory 기반 인프라 구축</h1>
+    <p class="tool">Windows Server 2022 · 중앙관리 | 자동화 | 보안 운영 체계</p>
+    <p class="sum">IT 중소기업 ABC999(본사 약 100명, 지사 약 50명)를 가정하고, 워크그룹 환경의 계정 관리 반복 · 서버 관리 분산 · 보안 정책 불일치를 Active Directory로 해결했습니다. DC 이중화와 백업, KISA 보안 점검, PowerShell 자동화까지 운영 체계를 갖췄습니다.</p>
+    <ul class="meta">
+      <li><span class="bdg ok">✓ 완료</span></li>
+      <li>OS <b>Windows Server 2022</b></li>
+      <li>도메인 <b>ad.abc999.com</b></li>
+      <li>규모 <b>본사 약 100명 · 지사 약 50명</b></li>
+      <li><span class="todo">수행 기간 · 개인/팀 여부 추가 예정</span></li>
+    </ul>
+    <div class="tags">
+      <span class="tag">Active Directory</span><span class="tag">DNS · DHCP</span><span class="tag">GPO</span><span class="tag">AGDLP</span><span class="tag">FSRM</span><span class="tag">IIS · HTTPS</span><span class="tag">DC 이중화</span><span class="tag">백업 · 복구</span><span class="tag">LAPS</span><span class="tag">PowerShell</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lay">
+  <aside class="toc" aria-label="목차">
+    <p>CONTENTS</p>
+    <ol>
+      <li><a href="#overview"><span>01</span>개요 · 목표</a></li>
+      <li><a href="#topology"><span>02</span>토폴로지</a></li>
+      <li><a href="#design"><span>03</span>IP · AD 설계</a></li>
+      <li><a href="#build"><span>04</span>기능 구현</a></li>
+      <li><a href="#security"><span>05</span>보안</a></li>
+      <li><a href="#ops"><span>06</span>서버 관리 · 자동화</a></li>
+      <li><a href="#trouble"><span>07</span>트러블슈팅</a></li>
+      <li><a href="#verify"><span>08</span>검증 · 결론</a></li>
+      <li><a href="#learned"><span>09</span>배운 점</a></li>
+      <li><a href="#files"><span>10</span>첨부 자료</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <!-- 01 개요 -->
+    <section class="sec" id="overview">
+      <header class="rv"><span class="no">01</span><h2>개요 · 목표</h2></header>
+      <h3 class="rv">배경: Workgroup 환경의 문제</h3>
+      <div class="grid4">
+        <div class="box rv"><h4>계정 관리 복잡성</h4><ul><li>부서별 사용자 및 계정 증가</li><li>계정 생성, 변경, 삭제 업무 반복</li><li>퇴사자 및 부서 이동 시 권한 관리</li></ul></div>
+        <div class="box rv"><h4>서버 관리 분산</h4><ul><li>서버별 독립적인 설정 및 관리</li><li>서비스 장애 발생 시 업무 영향</li><li>서버별 운영 상태를 통합적으로 파악하기 어려움</li></ul></div>
+        <div class="box rv"><h4>보안 통제 필요</h4><ul><li>사용자별 접근 권한 관리 필요</li><li>보안 정책의 일관성 유지 어려움</li><li>계정 오남용 및 비인가 접근 위험</li></ul></div>
+        <div class="box rv"><h4>운영 자동화 필요</h4><ul><li>계정 및 권한 설정의 반복 작업</li><li>서버 상태 및 이벤트 로그 수동 확인</li><li>백업 및 점검 업무의 관리 부담</li></ul></div>
+      </div>
+      <h3 class="rv">목표: Active Directory 도입</h3>
+      <div class="grid4">
+        <div class="box rv"><h4><i>01</i>사용자 중앙 관리</h4><ul><li>OU 및 그룹 기반 사용자·권한 관리</li><li>GPO 기반 정책 통합 적용</li></ul></div>
+        <div class="box rv"><h4><i>02</i>서버 통합 관리</h4><ul><li>AD 도메인 및 DNS·DHCP</li><li>도메인 컨트롤러 이중화</li><li>파일 서버 및 웹 서버</li></ul></div>
+        <div class="box rv"><h4><i>03</i>보안 및 안정성</h4><ul><li>인증서 기반 서버 인증</li><li>이벤트 로그 및 서비스 상태 점검</li><li>백업 및 장애 복구 체계</li></ul></div>
+        <div class="box rv"><h4><i>04</i>운영 자동화</h4><ul><li>PowerShell 기반 계정 생성 자동화</li><li>RSAT 원격 관리 및 운영 점검 자동화</li></ul></div>
+      </div>
+    </section>
+
+    <!-- 02 토폴로지 -->
+    <section class="sec" id="topology">
+      <header class="rv"><span class="no">02</span><h2>토폴로지</h2></header>
+      <p class="lead rv">본사는 부모 도메인(Root Domain), 지사는 자식 도메인으로 구성했습니다. 본사에 DC 2대와 웹 · 파일 · 백업 서버를 두고, 지사 DC와 복제로 연결됩니다.</p>
+      <figure class="rv">
+        <div class="fig"><img src="images/topology-ad.jpg" alt="본사(Root Domain, ad.abc999.com)와 지사(second.ad.abc999.com) 구성도. 본사에는 HQ-DC-01(DS, DNS, DHCP, CS), HQ-DC-02(DS, DNS, DHCP Standby), HQ-WEB-01(IIS, FTP, E-MAIL), HQ-FILE-01(NTFS, Redirection, FSRM), HQ-BACKUP-01(Backup, Cluster, RAID)과 HQ-REMOTE-01, 사용자 PC가 있고, 지사에는 SECOND-DC-01(DS, DNS, DHCP)과 SECOND-REMOTE-01, 사용자 PC가 있다. 두 거점은 라우터와 인터넷으로 연결되고 DC 간 복제 관계가 점선으로 표시되어 있다." loading="lazy" width="1600" height="1013"></div>
+        <figcaption>발표 자료의 토폴로지 캡처. 웹 포털 https://portal.ad.abc999.com (LDAPS)</figcaption>
+      </figure>
+      <a class="fig-link" href="images/topology-ad.jpg" target="_blank" rel="noopener">원본 크기로 보기 ↗</a>
+      <h3 class="rv">구성 요약</h3>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>구분</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td>회사명</td><td>ABC999</td></tr>
+            <tr><td>업종</td><td>IT 중소기업</td></tr>
+            <tr><td>인원 규모</td><td>본사 약 100명 · 지사 약 50명</td></tr>
+            <tr><td>IP</td><td>일반 PC 및 서버 STATIC · 공용 PC DHCP</td></tr>
+            <tr><td>부모 도메인</td><td class="m">ad.abc999.com</td></tr>
+            <tr><td>자식 도메인</td><td class="m">second.ad.abc999.com</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 03 설계 -->
+    <section class="sec" id="design">
+      <header class="rv"><span class="no">03</span><h2>IP · AD 설계</h2></header>
+      <h3 class="rv">본사 IP 관리대장</h3>
+      <ul class="kv rv">
+        <li>AD Domain<b>ad.abc999.com</b></li>
+        <li>AD NetBIOS<b>ABC999</b></li>
+        <li>G/W<b>192.168.123.2</b></li>
+        <li>DNS<b>192.168.123.3</b></li>
+        <li>DHCP<b>192.168.123.101~200</b></li>
+      </ul>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>구분</th><th>장비명</th><th>IP</th><th>Windows ID</th><th>역할</th><th>OS</th></tr></thead>
+          <tbody>
+            <tr><td>서버</td><td class="m">HQ-DC-01</td><td class="m">192.168.123.3</td><td class="m">abc999admin@ad.abc999.com</td><td>DC, DNS, DHCP, CS</td><td>Windows Server 2022 GUI</td></tr>
+            <tr><td>서버</td><td class="m">HQ-CORE-01</td><td class="m">192.168.123.5</td><td class="m">abc999admin@ad.abc999.com</td><td>DC, DNS, DHCP</td><td>Windows Server 2022 CLI</td></tr>
+            <tr><td>서버</td><td class="m">HQ-FILE-01</td><td class="m">192.168.123.6</td><td class="m">abc999admin@ad.abc999.com</td><td>NTFS, FSRM, DB</td><td>Windows Server 2022 GUI</td></tr>
+            <tr><td>서버</td><td class="m">HQ-WEB-01</td><td class="m">192.168.123.7</td><td class="m">abc999admin@ad.abc999.com</td><td>IIS, FTP, E-MAIL</td><td>Windows Server 2022 GUI</td></tr>
+            <tr><td>서버</td><td class="m">HQ-BACKUP-01</td><td class="m">192.168.123.8</td><td class="m">abc999admin@ad.abc999.com</td><td>Backup, Cluster</td><td>Windows Server 2022 GUI</td></tr>
+            <tr><td>PC</td><td class="m">HQ-REMOTE-01</td><td class="m">192.168.123.21</td><td class="m">abc999admin@ad.abc999.com</td><td>RAST, Admin Center</td><td>Windows 10 pro</td></tr>
+            <tr><td>PC</td><td class="m">HQ-PC-01</td><td class="m">192.168.123.22</td><td class="m">qwe01@ad.abc999.com</td><td></td><td>Windows 10 pro</td></tr>
+            <tr><td>PC</td><td class="m">HQ-PC-02</td><td class="m">DHCP</td><td class="m">qwe02@ad.abc999.com</td><td></td><td>Windows 10 pro</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="rv">지사 IP 관리대장</h3>
+      <ul class="kv rv">
+        <li>AD Domain<b>second.ad.abc999.com</b></li>
+        <li>AD NetBIOS<b>SECOND999</b></li>
+        <li>G/W<b>192.168.223.2</b></li>
+        <li>DNS<b>192.168.223.3</b></li>
+        <li>DHCP<b>192.168.223.101~200</b></li>
+      </ul>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>구분</th><th>장비명</th><th>IP</th><th>Windows ID</th><th>역할</th><th>OS</th></tr></thead>
+          <tbody>
+            <tr><td>서버</td><td class="m">SECOND-DC-01</td><td class="m">192.168.123.201</td><td class="m">abc999admin2@second.ad.abc999.com</td><td>DC</td><td>Windows Server 2022 GUI</td></tr>
+            <tr><td>PC</td><td class="m">SECOND-REMOTE-01</td><td class="m">192.168.123.202</td><td class="m">abc999admin2@second.ad.abc999.com</td><td>RAST, Admin Center</td><td>Windows 10 pro</td></tr>
+            <tr><td>PC</td><td class="m">SECOND-PC-01</td><td class="m">DHCP</td><td class="m">asd01@second.ad.abc999.com</td><td></td><td>Windows 10 pro</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="rv">명명 규칙</h3>
+      <div class="grid2">
+        <div class="box rv"><h4><i>SERVER</i>서버: 위치-역할-번호</h4><p>예) 본사 DC → <code>HQ-DC-01</code></p></div>
+        <div class="box rv"><h4><i>GROUP</i>그룹: 종류_위치_소속_세부내용</h4><p>예) 영업팀 폴더 수정 권한 → <code>DL_FS_SALES_MODIFY</code></p></div>
+      </div>
+      <div class="placeholder rv" style="margin-top:16px"><p>추가 예정: 도메인 · OU 구조 캡처 (발표 자료 03장 이미지)</p></div>
+    </section>
+
+    <!-- 04 기능 구현 -->
+    <section class="sec" id="build">
+      <header class="rv"><span class="no">04</span><h2>기능 구현</h2></header>
+      <p class="lead rv">항목을 누르면 세부 내용을 볼 수 있습니다.</p>
+      <div class="cfg">
+        <details class="rv">
+          <summary><span class="k">DNS</span><span><b>DNS · DHCP</b><small>도메인 DNS와 DHCP 구성 (본사 DHCP 범위 192.168.123.101~200)</small></span></summary>
+          <div class="body"><div class="placeholder"><p>추가 예정: DNS · DHCP 설정 캡처</p></div></div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">FILE</span><span><b>파일 서버: AGDLP · 공유 폴더</b><small>부서별 공유폴더 권한 분리</small></span></summary>
+          <div class="body">
+            <ol class="steps" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+              <li><b>A</b><span>계정</span></li>
+              <li><b>G</b><span>글로벌 그룹</span></li>
+              <li><b>DL</b><span>도메인 로컬 그룹</span></li>
+              <li><b>P</b><span>권한 부여</span></li>
+            </ol>
+            <p style="color:var(--mut);font-size:15px;margin:8px 0 0">계정을 글로벌 그룹에 넣고, 글로벌 그룹을 도메인 로컬 그룹에, 도메인 로컬 그룹에 공유 폴더 권한을 부여하는 방식으로 부서별 공유 폴더 권한을 분리했습니다.</p>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">FSRM</span><span><b>파일 서버: FSRM · RAID 10 · 폴더 리디렉션</b><small>할당량 · 파일 차단, 저장소 풀과 RAID 10, 사용자 폴더 리디렉션</small></span></summary>
+          <div class="body">
+            <div class="grid2">
+              <div class="box"><h4>FSRM</h4><ul><li>디스크 할당량 분석 및 제한</li><li>유형별 파일 차단</li><li>파일서버 저장소 보고서</li></ul></div>
+              <div class="box"><h4>RAID 10</h4><ul><li>Windows Storage Pool: 여러 물리 디스크를 하나의 저장소 풀로 통합</li><li>RAID 10: 미러 + 스트라이프로 디스크 장애 대응 능력과 데이터 처리 성능 확보</li></ul></div>
+            </div>
+            <p style="color:var(--mut);font-size:15px;margin:12px 0 0">폴더 리디렉션도 구성했습니다.</p>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">IIS</span><span><b>웹 서버: IIS · HTTPS · LDAP 연동</b><small>도메인 인증 기관으로 HTTPS 인증, 내부망 AD 계정과 연동</small></span></summary>
+          <div class="body">
+            <ul>
+              <li>도메인 인증 기관을 통한 HTTPS 인증, 사용자 비밀번호 등 정보 암호화</li>
+              <li>LDAP 연동 플러그인: 내부망 AD 계정 연동 가능, 보안 그룹별 역할 부여 가능</li>
+              <li>윈도우 계정 웹서버 연동</li>
+            </ul>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">FTP</span><span><b>FTP · E-Mail</b><small>내부망 다운로드 배포 서버와 AD 계정 연동 메일 서버</small></span></summary>
+          <div class="body"><ul><li>FTP: 내부망 다운로드 배포 서버</li><li>E-Mail: 내부망 AD 계정과 연동되는 E-Mail 서버</li></ul></div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">DC</span><span><b>DC 이중화</b><small>DC 장애 시 보조 DC가 대체, 복제 상태 정상 확인</small></span></summary>
+          <div class="body"><ul><li>DC 장애 발생 시 보조 DC 대체 가능</li><li>DC 복제 상태 정상</li></ul></div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">BAK</span><span><b>백업 및 복구</b><small>Windows Server 백업, 예약 백업, 개별 파일 · 폴더 복원 검증</small></span></summary>
+          <div class="body"><ul><li>Windows Server 백업을 통한 시스템 및 데이터 보호</li><li>예약 백업을 통한 정기적인 데이터 보호</li><li>서버별 백업, 개별 파일 및 폴더 복원 기능 검증</li></ul></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 05 보안 -->
+    <section class="sec" id="security">
+      <header class="rv"><span class="no">05</span><h2>보안</h2></header>
+      <p class="lead rv">2026 주요정보통신기반시설 기술적 취약점 분석·평가방법 상세가이드(KISA)의 Windows 점검 항목에 따라 설정과 GPO를 적용했고, 11개 항목 모두 "양호"입니다.</p>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>코드</th><th>중요도</th><th>점검 항목</th><th>조치 내용</th><th>점검 결과</th></tr></thead>
+          <tbody>
+            <tr><td class="m">W-01</td><td class="c">상</td><td>Administrator 계정 이름 변경 등 보안성 강화</td><td>Administrator 기본 계정 이름 변경 및 LAPS 설정</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-02</td><td class="c">상</td><td>Guest 계정 비활성화</td><td>Guest 계정 비활성화</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-03</td><td class="c">상</td><td>불필요한 계정 제거</td><td>현재 계정 현황 확인 후 불필요한 계정 삭제</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-04</td><td class="c">상</td><td>계정 잠금 임계값 설정</td><td>계정 잠금 임계값을 5 이하의 값으로 설정</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-08</td><td class="c">중</td><td>계정 잠금 기간 설정</td><td>"계정 잠금 기간" 및 "잠금 기간 원래대로 설정 기간" 60분 이상으로 설정</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-09</td><td class="c">상</td><td>비밀번호 관리 정책 설정</td><td>비밀번호 복잡성, 최소 비밀번호 길이, 최대/최소 사용 기간을 기준에 맞게 설정</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-16</td><td class="c">상</td><td>공유 권한 및 사용자 그룹 설정</td><td>공유 디렉터리 접근 권한에서 Everyone 권한 제거 후 필요한 계정 추가</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-18</td><td class="c">상</td><td>불필요한 서비스 제거</td><td>서비스 중지 후 "사용 안 함" 설정</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-38</td><td class="c">상</td><td>주기적 보안 패치 및 벤더 권고사항 적용</td><td>주기적인 보안 패치 확인 및 설치 적용</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-40</td><td class="c">중</td><td>정책에 따른 시스템 로깅 설정</td><td>감사 정책 권고 기준에 따라 감사 설정</td><td class="ok">양호</td></tr>
+            <tr><td class="m">W-64</td><td class="c">중</td><td>윈도우 방화벽 설정</td><td>Windows 방화벽 "사용"으로 설정</td><td class="ok">양호</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="rv">GPO</h3>
+      <div class="grid3">
+        <div class="box rv"><h4>KISA 보안점검</h4><p>점검 항목에 따른 정책을 GPO로 일괄 적용</p></div>
+        <div class="box rv"><h4>LAPS</h4><p>GPO로 LAPS 설정, 로컬 계정 관리</p></div>
+        <div class="box rv"><h4>업무 효율성</h4><ul><li>공유폴더 매핑</li><li>공유폴더 감사</li></ul></div>
+      </div>
+    </section>
+
+    <!-- 06 운영 -->
+    <section class="sec" id="ops">
+      <header class="rv"><span class="no">06</span><h2>서버 관리 · 자동화</h2></header>
+      <h3 class="rv">서버 관리 · 모니터링</h3>
+      <div class="grid2">
+        <div class="box rv"><h4><i>REMOTE</i>RAST · Admin Center</h4><ul><li>원격으로 도메인 내 서버 관리</li><li>실시간 리소스 및 이벤트 로그 확인</li></ul></div>
+        <div class="box rv"><h4><i>AUDIT</i>PingCastle</h4><ul><li>취약점 및 오류 분석</li><li>예) 보안 위험성 있는 프로토콜 사용 발견 → 비활성화</li></ul></div>
+      </div>
+      <h3 class="rv">PowerShell 기반 업무 자동화</h3>
+      <div class="grid3">
+        <div class="box rv"><h4><i>PS1</i>모니터링</h4><p>서버별 상태를 매일 자동으로 요약 보고서로 생성</p></div>
+        <div class="box rv"><h4><i>PS1</i>일일 운영 점검</h4><p>스크립트 실행 시 점검 상태를 확인하고, 완료 후 일자별 보고서 생성</p></div>
+        <div class="box rv"><h4><i>PS1</i>사용자 생성</h4><p><code>Users.csv</code>로 사용자를 생성하고 그룹 지정, 그룹별 공유 폴더 권한과 정책 적용</p></div>
+      </div>
+      <div class="placeholder rv" style="margin-top:16px"><p>추가 예정: PowerShell 스크립트 핵심 부분 (코드 블록으로 넣을 자리)</p></div>
+    </section>
+
+    <!-- 07 트러블슈팅 -->
+    <section class="sec" id="trouble">
+      <header class="rv"><span class="no">07</span><h2>트러블슈팅</h2></header>
+      <div class="ts">
+        <article class="case rv">
+          <h3><i>#1</i>DC 이중화 검증 오류</h3>
+          <div class="flow">
+            <div class="q"><small>문제</small><p>HQ-DC-01을 강제 종료하자 HQ-CORE-01이 DC를 대체하지 못함</p></div>
+            <div class="r"><small>원인</small><p>DC 복제 정보 불일치 확인</p></div>
+            <div class="a"><small>해결</small><p><code>repadmin /replsummary</code>, 재부팅 후 HQ-DC-01을 다시 강제 종료해 HQ-CORE-01의 DC 대체 확인</p></div>
+          </div>
+        </article>
+        <article class="case rv">
+          <h3><i>#2</i>일부 GPO 적용 실패</h3>
+          <div class="flow">
+            <div class="q"><small>문제</small><p>비밀번호 관련 GPO 설정 후 정책 적용 실패</p></div>
+            <div class="r"><small>원인</small><p>Default Domain Policy GPO가 우선 적용되고 있음을 확인</p></div>
+            <div class="a"><small>해결</small><p>GPO 우선순위 조정 후 <code>gpupdate /force</code>로 GPO 적용 확인</p></div>
+          </div>
+        </article>
+        <article class="case rv">
+          <h3><i>#3</i>LAPS 적용 실패</h3>
+          <div class="flow">
+            <div class="q"><small>문제</small><p>GPO로 LAPS 설정 후 적용 실패</p></div>
+            <div class="r"><small>원인</small><p>윈도우 버전 확인</p></div>
+            <div class="a"><small>해결</small><p>윈도우 최신 버전 업데이트와 스키마 업데이트 후 LAPS 적용 및 로컬 계정 관리 확인</p></div>
+          </div>
+        </article>
+        <article class="case rv">
+          <h3><i>#4</i>인증서 발급 오류</h3>
+          <div class="flow">
+            <div class="q"><small>문제</small><p>WEB 서버에서 인증기관에 인증서 발급 요청 시 오류</p></div>
+            <div class="r"><small>원인</small><p>인증된 사용자 읽기 권한이 필요함을 확인</p></div>
+            <div class="a"><small>해결</small><p>인증서 발급 후 WEB 서버 보안 인증 적용</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 08 검증 · 결론 -->
+    <section class="sec" id="verify">
+      <header class="rv"><span class="no">08</span><h2>검증 · 결론</h2></header>
+      <ul class="checks rv">
+        <li><div><b>DC 이중화</b> <span>· DC 복제 상태 정상, 보조 DC 대체 동작 확인</span></div></li>
+        <li><div><b>백업 · 복구</b> <span>· 예약 백업과 개별 파일 · 폴더 복원 검증</span></div></li>
+        <li><div><b>보안 점검</b> <span>· KISA Windows 점검 항목 11개 모두 양호</span></div></li>
+        <li><div><b>자동화</b> <span>· PowerShell로 사용자 일괄 생성, 일일 점검 보고서 생성</span></div></li>
+        <li><div><b>취약점 분석</b> <span>· PingCastle로 위험 프로토콜 발견 후 비활성화</span></div></li>
+      </ul>
+      <h3 class="rv">프로젝트를 통해 달성한 목표</h3>
+      <div class="grid2">
+        <div class="box rv"><h4><i>01</i>중앙관리</h4><p>분산된 사용자 및 서버 관리 환경의 중앙화</p></div>
+        <div class="box rv"><h4><i>02</i>보안 일관성</h4><p>조직별 접근 권한과 보안 정책의 일관성 확보</p></div>
+        <div class="box rv"><h4><i>03</i>안정성</h4><p>장애 대응 및 데이터 복구 체계 마련</p></div>
+        <div class="box rv"><h4><i>04</i>운영 효율화</h4><p>반복적인 관리 업무의 자동화 기반 구축</p></div>
+      </div>
+    </section>
+
+    <!-- 09 배운 점 -->
+    <section class="sec" id="learned">
+      <header class="rv"><span class="no">09</span><h2>배운 점</h2></header>
+      <div class="placeholder rv">
+        <p>추가 예정: 직접 느낀 배운 점을 써 주세요.</p>
+        <p>예시 방향: 이중화는 구성만으로 끝나지 않고 장애를 일부러 일으켜 봐야 검증된다는 것, GPO는 우선순위까지 설계해야 한다는 것.</p>
+      </div>
+    </section>
+
+    <!-- 10 첨부 -->
+    <section class="sec" id="files">
+      <header class="rv"><span class="no">10</span><h2>첨부 자료</h2></header>
+      <p class="lead rv">파일을 받으면 이 자리에 연결합니다.</p>
+      <div class="files rv">
+        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg><div><b>검증 동영상</b><small>추가 예정</small></div></div>
+        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12l-2 2 2 2M15 12l2 2-2 2"/></svg><div><b>PowerShell 스크립트</b><small>추가 예정</small></div></div>
+        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg><div><b>발표 자료 PDF</b><small>추가 예정</small></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="wrap pn">
+  <a href="project-network.html"><small>← 이전 프로젝트</small><b>기업 네트워크 인프라 구축</b></a>
+  <a class="nx" href="index.html#projects"><small>목록 →</small><b>전체 프로젝트</b></a>
+</div>
+
+<footer class="ft"><div class="wrap"><span>© 2026 이우진 Woojin Lee</span><span>Network Infrastructure Engineer</span></div></footer>
+<script src="js/project.js"></script>
+</body>
+</html>

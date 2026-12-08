@@ -1,0 +1,379 @@
+// 프로젝트 모달: 분할형(토폴로지 + 설명 패널 + 콘솔), 노드 선택, 연결 하이라이트, 패킷 시나리오, 필터, 장애 재현
+(() => {
+  const DATA = window.TOPOLOGY;
+  if (!DATA) return;
+  const ORDER = Object.keys(DATA);
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = () => matchMedia('(max-width: 900px)').matches;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const KIND = { pc: 'PC', l2: 'L2 SW', l3: 'L3 SW', router: 'Router', server: 'Server', cloud: 'Cloud', dc: 'DC' };
+  const SIZE = { pc: [60, 30], l2: [66, 30], l3: [100, 34], router: [80, 34], server: [92, 32], cloud: [112, 34], dc: [118, 36] };
+
+  // ---------- 모달 뼈대 ----------
+  const root = document.createElement('div');
+  root.className = 'pm';
+  root.hidden = true;
+  root.innerHTML = `
+    <div class="pm-bg" data-close></div>
+    <div class="pm-box" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+      <header class="pm-hd">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="pm-tt"><h2 id="pmTitle"></h2><p id="pmTool"></p></div>
+        <span class="pm-boot" id="pmBoot" aria-hidden="true"></span>
+        <button class="pm-ic" type="button" data-close aria-label="닫기">✕</button>
+      </header>
+      <div class="pm-bar" id="pmBar" role="toolbar" aria-label="시나리오와 필터"></div>
+      <div class="pm-main">
+        <div class="pm-stage" id="pmStage">
+          <svg class="pm-svg" id="pmSvg" role="group" aria-label="토폴로지. 장비를 선택하면 설명이 표시됩니다."></svg>
+          <div class="pm-zoom"><button type="button" data-zoom="1" aria-label="확대">+</button><button type="button" data-zoom="-1" aria-label="축소">−</button><button type="button" data-zoom="0" aria-label="전체 보기">⤢</button></div>
+          <p class="pm-hint" id="pmHint" aria-hidden="true">장비를 누르면 설명 · 드래그로 이동</p>
+        </div>
+        <aside class="pm-panel" id="pmPanel" aria-live="polite">
+          <button class="pm-grab" type="button" id="pmGrab" aria-expanded="false"><span id="pmGrabT"></span><small>탭해서 열기</small></button>
+          <div class="pm-pbody" id="pmBody"></div>
+        </aside>
+      </div>
+      <footer class="pm-ft">
+        <div class="pm-con" id="pmCon" aria-hidden="true"></div>
+        <div class="pm-nav">
+          <a id="pmDetail" href="#">전체 상세 페이지 보기 →</a>
+          <div class="pv"><button type="button" data-go="-1">← 이전</button><button type="button" data-go="1">다음 →</button></div>
+        </div>
+      </footer>
+    </div>`;
+  document.body.appendChild(root);
+  const $ = (id) => root.querySelector('#' + id);
+  const svg = $('pmSvg'), body = $('pmBody'), panel = $('pmPanel'), con = $('pmCon'), bar = $('pmBar');
+
+  let cur = null, P = null, nodeEl = {}, linkEl = {}, labelEl = {}, selected = null, lastFocus = null, runId = 0, vb = null, step = 0;
+
+  // ---------- 콘솔 ----------
+  let lines = [];
+  const fmt = (l) => {
+    const tag = l.match(/^<(g|r)>/);
+    if (tag) return `<span class="${tag[1]}">${esc(l.slice(3))}</span>`;
+    const m = l.match(/^(\S+[#>])(.*)$/);
+    const out = m ? `<span class="p">${esc(m[1])}</span>${esc(m[2])}` : esc(l);
+    return out.replace(/&lt;g&gt;(.*?)&lt;\/g&gt;/g, '<span class="g">$1</span>');
+  };
+  const draw = (typing) => { con.innerHTML = lines.slice(-6).map((l) => `<div>${fmt(l)}</div>`).join('') + (typing !== undefined ? `<div>${fmt(typing)}<span class="cur"></span></div>` : '<div><span class="cur"></span></div>'); };
+  const say = async (arr, my) => {
+    for (const l of arr) {
+      if (my !== runId) return;
+      if (!reduce && /[#>] /.test(l) && !l.startsWith('<')) {
+        for (let i = 1; i <= l.length; i++) { if (my !== runId) return; draw(l.slice(0, i)); await wait(18); }
+      }
+      lines.push(l); draw(); await wait(reduce ? 0 : 140);
+    }
+  };
+
+  // ---------- SVG 그리기 ----------
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const byId = (id) => P.nodes.find((n) => n.id === id);
+  const key = (a, b) => [a, b].sort().join('|');
+  const neighbors = (id) => P.links.filter((l) => l[0] === id || l[1] === id).map((l) => (l[0] === id ? l[1] : l[0]));
+
+  function build() {
+    svg.innerHTML = ''; nodeEl = {}; linkEl = {}; labelEl = {};
+    vb = homeVB(); setVB();
+    const gz = el('g', {}, svg);
+    P.zones.forEach((z) => { const g = el('g', { class: 'z' + (z.dashed ? ' dash' : '') + (z.sub ? ' sub' : '') }, gz); el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 14 }, g); el('text', { x: z.x + 14, y: z.y + 20 }, g).textContent = z.label; });
+    const gl = el('g', {}, svg);
+    P.links.forEach(([a, b, kind = '', label]) => {
+      const A = byId(a), B = byId(b);
+      let d;
+      if (kind === 'vpn') d = `M${A.x} ${A.y + 20} C ${A.x + 60} ${A.y + 80}, ${B.x - 60} ${B.y + 80}, ${B.x} ${B.y + 20}`;
+      else if (kind === 'repl' && Math.abs(A.x - B.x) > 300) d = `M${A.x} ${A.y - 18} C ${A.x + 120} ${A.y - 110}, ${B.x - 160} ${B.y - 90}, ${B.x - 60} ${B.y - 10}`;
+      else d = `M${A.x} ${A.y} L${B.x} ${B.y}`;
+      const p = el('path', { d, class: 'lk ' + kind }, gl);
+      linkEl[key(a, b)] = p;
+      if (label) {
+        const t = el('text', { class: 'll' + (kind === 'vpn' ? ' vpn' : '') }, gl);
+        const len = p.getTotalLength(), pt = p.getPointAtLength(len / 2);
+        t.setAttribute('x', pt.x + (kind === 'ether' ? -8 : 6)); t.setAttribute('y', pt.y + (kind === 'vpn' ? 16 : -6));
+        if (kind === 'vpn') t.setAttribute('text-anchor', 'middle');
+        if (kind === 'ether') t.setAttribute('text-anchor', 'end');
+        t.textContent = label; labelEl[key(a, b)] = t;
+      }
+    });
+    const gn = el('g', { id: 'pmNodes' }, svg);
+    P.nodes.forEach((n, i) => {
+      const [w0, h] = SIZE[n.type] || [90, 30];
+      const w = Math.max(w0, Math.round([...n.label].reduce((s, c) => s + (c.charCodeAt(0) > 0x1100 ? 12 : 7.3), 0) + 30));
+      const g = el('g', { class: 'nd', tabindex: 0, role: 'button', 'aria-label': `${n.label}, ${n.role}`, 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, gn);
+      g.style.animationDelay = (i * 18) + 'ms';
+      el('rect', { class: 'hit', x: -Math.max(w, 44) / 2 - 4, y: -Math.max(h, 44) / 2, width: Math.max(w, 44) + 8, height: Math.max(h, 44) }, g);
+      el('rect', { class: 'bx', x: -w / 2, y: -h / 2, width: w, height: h, rx: n.type === 'cloud' ? h / 2 : n.type === 'pc' ? 6 : 8 }, g);
+      el('circle', { class: 'led', cx: -w / 2 + 10, cy: 0, r: 3.2 }, g);
+      const t = el('text', { class: 'tx', x: 5, y: 4, 'text-anchor': 'middle' }, g); t.textContent = n.label;
+      if ((n.type === 'l3' || n.type === 'router' || n.type === 'dc') && n.label !== KIND[n.type]) { const ty = el('text', { class: 'ty', x: 0, y: h / 2 + 12, 'text-anchor': 'middle' }, g); ty.textContent = KIND[n.type]; }
+      nodeEl[n.id] = g;
+    });
+    el('g', { id: 'pmFx' }, svg);
+    if (!reduce) { svg.classList.add('boot'); setTimeout(() => svg.classList.remove('boot'), 1300); }
+  }
+
+  // ---------- 확대 · 이동 ----------
+  const setVB = () => svg.setAttribute('viewBox', vb.join(' '));
+  // 모바일: 글자가 읽히는 크기로 왼쪽(본사)부터 보여 주고, 드래그로 이동
+  const homeVB = () => {
+    if (!mobile()) return [...P.viewBox];
+    const r = $('pmStage').getBoundingClientRect(), w = 480, h = w * Math.max(0.6, (r.height - 64) / Math.max(r.width, 1));
+    return [0, 10, w, h];
+  };
+  const centerOn = (n) => { if (!mobile()) return; vb = [n.x - vb[2] / 2, n.y - vb[3] * 0.22, vb[2], vb[3]]; setVB(); };
+  const zoom = (f, cx, cy) => {
+    const [x, y, w, h] = vb, nw = Math.min(Math.max(w * f, P.viewBox[2] * 0.3), P.viewBox[2] * 1.2), nh = nw * (h / w);
+    cx = cx ?? x + w / 2; cy = cy ?? y + h / 2;
+    vb = [cx - (cx - x) * (nw / w), cy - (cy - y) * (nh / h), nw, nh]; setVB();
+  };
+  const toSvg = (e) => { const r = svg.getBoundingClientRect(), s = Math.max(vb[2] / r.width, vb[3] / r.height); const ox = (r.width * s - vb[2]) / 2, oy = (r.height * s - vb[3]) / 2; return [vb[0] + (e.clientX - r.left) * s - ox, vb[1] + (e.clientY - r.top) * s - oy, s]; };
+  svg.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toSvg(e); zoom(e.deltaY > 0 ? 1.12 : 0.89, x, y); }, { passive: false });
+  let drag = null; const pts = new Map();
+  svg.addEventListener('pointerdown', (e) => {
+    pts.set(e.pointerId, e);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; drag = { pinch: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; return; }
+    drag = { x: e.clientX, y: e.clientY, vb: [...vb], moved: false, id: e.pointerId };
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (!drag) return; pts.set(e.pointerId, e);
+    if (drag.pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); zoom(drag.pinch / d); drag.pinch = d; return; }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    if (!drag.moved) { drag.moved = true; svg.setPointerCapture(drag.id); svg.classList.add('drag'); }
+    const r = svg.getBoundingClientRect(), s = Math.max(vb[2] / r.width, vb[3] / r.height);
+    vb[0] = drag.vb[0] - dx * s; vb[1] = drag.vb[1] - dy * s; setVB();
+  });
+  const endDrag = (e) => { pts.delete(e.pointerId); if (drag && drag.moved) { svg.classList.remove('drag'); svg.dataset.dragged = '1'; setTimeout(() => delete svg.dataset.dragged, 0); } if (!pts.size) drag = null; };
+  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+  root.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => { const z = +b.dataset.zoom; if (!z) { vb = homeVB(); setVB(); } else zoom(z > 0 ? 0.8 : 1.25); }));
+
+  // ---------- 강조 ----------
+  const clearDim = () => { svg.classList.remove('dim'); svg.querySelectorAll('.on').forEach((e) => e.classList.remove('on')); };
+  const focusSet = (ids, links = []) => {
+    clearDim(); svg.classList.add('dim');
+    ids.forEach((id) => nodeEl[id] && nodeEl[id].classList.add('on'));
+    links.forEach((k) => { linkEl[k] && linkEl[k].classList.add('on'); labelEl[k] && labelEl[k].classList.add('on'); });
+  };
+  const neighborhood = (id) => { const nb = neighbors(id); focusSet([id, ...nb], nb.map((b) => key(id, b))); };
+  const clearHl = () => svg.querySelectorAll('.lk.hl,.lk.bad,.lk.good').forEach((l) => l.classList.remove('hl', 'bad', 'good'));
+  const clearStates = () => Object.values(nodeEl).forEach((g) => g.classList.remove('down', 'warn', 'ok'));
+
+  // ---------- 패널 ----------
+  const setGrab = (t) => { $('pmGrabT').textContent = t; };
+  const openSheet = (full) => { if (!mobile()) return; panel.classList.add('open'); panel.classList.toggle('full', !!full); $('pmGrab').setAttribute('aria-expanded', 'true'); $('pmGrab').querySelector('small').textContent = '탭해서 접기'; };
+  const closeSheet = () => { panel.classList.remove('open', 'full'); $('pmGrab').setAttribute('aria-expanded', 'false'); $('pmGrab').querySelector('small').textContent = '탭해서 열기'; };
+  $('pmGrab').addEventListener('click', () => (panel.classList.contains('open') ? closeSheet() : openSheet()));
+
+  function showSummary() {
+    selected = null; Object.values(nodeEl).forEach((g) => g.classList.remove('sel')); clearDim();
+    setGrab('프로젝트 요약');
+    body.innerHTML = `
+      <h3>${esc(P.title)}</h3>
+      <p class="pm-role">${esc(P.summary)}</p>
+      <ul class="pm-facts">${P.facts.map(([k, v]) => `<li>${esc(k)}<b>${esc(v)}</b></li>`).join('')}</ul>
+      <p class="pm-tip">토폴로지에서 장비를 누르면 역할, 주소, 적용 기술, 설정이 여기에 표시됩니다. 위쪽 ▶ 버튼으로 시나리오를 재생해 보세요.</p>
+      <div class="pm-sec"><h4>범례</h4><ul class="pm-legend">
+        <li><i></i>연결</li><li class="t"><i></i>트렁크</li><li class="e"><i></i>EtherChannel</li><li class="w"><i></i>WAN</li>
+        ${cur === 'network' ? '<li class="v"><i></i>IPsec VPN 터널</li>' : '<li class="r"><i></i>DC 복제</li>'}
+      </ul></div>`;
+  }
+
+  function showNode(id, { focus = false } = {}) {
+    const n = byId(id); if (!n) return;
+    selected = id;
+    Object.entries(nodeEl).forEach(([k, g]) => g.classList.toggle('sel', k === id));
+    neighborhood(id);
+    setGrab(n.label);
+    const nb = neighbors(id);
+    body.innerHTML = `
+      <h3><span class="led" aria-hidden="true"></span>${esc(n.label)}</h3>
+      <span class="pm-kind">${esc(KIND[n.type] || '')}</span>
+      <p class="pm-role">${esc(n.role)}</p>
+      ${n.ip.length ? `<div class="pm-sec"><h4>주소 · 인터페이스</h4><ul class="pm-ips">${n.ip.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${n.tech.length ? `<div class="pm-sec"><h4>적용 기술</h4><div class="pm-tags">${n.tech.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>` : ''}
+      ${n.config ? `<div class="pm-sec"><details><summary>관련 설정 보기</summary><pre>${esc(n.config)}</pre></details></div>` : ''}
+      ${n.trouble ? `<div class="pm-sec"><h4>트러블슈팅</h4><ul class="pm-ts">${n.trouble.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${n.note ? `<div class="pm-sec"><p class="pm-note">자료 표기: ${esc(n.note)}</p></div>` : ''}
+      ${nb.length ? `<div class="pm-sec"><h4>연결된 장비</h4><div class="pm-nb">${nb.map((b) => `<button type="button" data-node="${b}">${esc(byId(b).label)}</button>`).join('')}</div></div>` : ''}
+      <div class="pm-act"><button class="pm-btn" type="button" data-summary>← 프로젝트 요약</button></div>`;
+    body.scrollTop = 0;
+    openSheet();
+    centerOn(n);
+    const my = ++runId;
+    if (n.cli) { lines.push(''); say([n.cli.cmd, ...n.cli.out], my); }
+    if (focus) nodeEl[id].focus();
+  }
+
+  body.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-node]'); if (b) { showNode(b.dataset.node, { focus: true }); return; }
+    if (e.target.closest('[data-summary]')) { showSummary(); closeSheet(); }
+    const s = e.target.closest('[data-step]'); if (s) runStep(+s.dataset.step);
+  });
+
+  // 노드 선택 · 호버
+  svg.addEventListener('click', (e) => {
+    if (svg.dataset.dragged) return;
+    const g = e.target.closest('.nd'); if (g) { stopScenario(); showNode(g.dataset.id); }
+  });
+  svg.addEventListener('keydown', (e) => { const g = e.target.closest('.nd'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); stopScenario(); showNode(g.dataset.id); } });
+  svg.addEventListener('pointerover', (e) => { if (mobile() || scen) return; const g = e.target.closest('.nd'); if (g) neighborhood(g.dataset.id); });
+  svg.addEventListener('pointerleave', () => { if (scen || filt) return; selected ? neighborhood(selected) : clearDim(); });
+  svg.addEventListener('pointerout', (e) => { if (mobile() || scen || filt) return; const g = e.target.closest('.nd'); if (g && !g.contains(e.relatedTarget)) selected ? neighborhood(selected) : clearDim(); });
+
+  // ---------- 상단 바: 시나리오 · 필터 ----------
+  let scen = null, filt = null;
+  function buildBar() {
+    bar.innerHTML = `<span class="lb">시나리오</span>${P.scenarios.map((s) => `<button class="pm-chip sc" type="button" aria-pressed="false" data-sc="${s.id}">${esc(s.label)}</button>`).join('')}
+      <span class="sep" aria-hidden="true"></span>
+      <label class="lb" for="pmFilter">${esc(P.filterLabel)}</label>
+      <select class="pm-sel" id="pmFilter"><option value="">전체</option>${P.filters.map((f) => `<option value="${f.id}">${esc(f.label)}</option>`).join('')}</select>`;
+    bar.querySelectorAll('[data-sc]').forEach((b) => b.addEventListener('click', () => (scen && scen.id === b.dataset.sc ? stopScenario(true) : startScenario(b.dataset.sc))));
+    $('pmFilter').addEventListener('change', (e) => applyFilter(e.target.value));
+  }
+
+  function applyFilter(id) {
+    stopScenario(); filt = id ? P.filters.find((f) => f.id === id) : null;
+    if (!filt) { showSummary(); return; }
+    Object.values(nodeEl).forEach((g) => g.classList.remove('sel')); selected = null;
+    const set = new Set(filt.nodes); const ls = P.links.filter((l) => set.has(l[0]) && set.has(l[1])).map((l) => key(l[0], l[1]));
+    focusSet(filt.nodes, ls); ls.forEach((k) => linkEl[k].classList.add('hl'));
+    setGrab(P.filterLabel + ' ' + filt.label);
+    body.innerHTML = `<h3>${esc(P.filterLabel)} · ${esc(filt.label)}</h3><p class="pm-role">${esc(filt.info)}</p>
+      <div class="pm-sec"><h4>포함된 장비</h4><div class="pm-nb">${filt.nodes.map((b) => `<button type="button" data-node="${b}">${esc(byId(b).label)}</button>`).join('')}</div></div>
+      <div class="pm-act"><button class="pm-btn" type="button" data-summary>← 프로젝트 요약</button></div>`;
+    openSheet();
+  }
+
+  function stopScenario(toSummary) {
+    runId++; scen = null; step = 0;
+    bar.querySelectorAll('[data-sc]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    $('pmFx') && ($('pmFx').innerHTML = '');
+    clearHl(); clearStates();
+    if (toSummary) showSummary();
+  }
+
+  async function startScenario(id) {
+    stopScenario(); filt = null; $('pmFilter').value = '';
+    scen = P.scenarios.find((s) => s.id === id);
+    bar.querySelectorAll('[data-sc]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sc === id)));
+    Object.values(nodeEl).forEach((g) => g.classList.remove('sel')); selected = null;
+    setGrab('▶ ' + scen.label);
+    if (scen.kind === 'packet') {
+      body.innerHTML = `<h3>▶ ${esc(scen.label)}</h3><p class="pm-role">발표 자료의 설정과 검증 출력을 바탕으로 패킷 경로를 보여 줍니다.</p>
+        <div class="pm-sec"><h4>경로</h4>${scen.runs.map((r) => `<p class="pm-role" style="margin-top:4px">${r.path.map((p) => esc(byId(p).label)).join(' → ')} <b style="color:${r.result === 'ok' ? 'var(--ok)' : '#F87171'}">${r.result === 'ok' ? '✓ 도달' : '✕ 차단'}</b></p>`).join('')}</div>
+        <div class="pm-act"><button class="pm-btn pri" type="button" data-replay>다시 재생</button><button class="pm-btn" type="button" data-summary>요약</button></div>`;
+      body.querySelector('[data-replay]').addEventListener('click', () => startScenario(id));
+      openSheet();
+      const my = ++runId; lines.push(''); say(scen.log, my);
+      const all = scen.runs.flatMap((r) => r.path);
+      focusSet([...new Set(all)], scen.runs.flatMap((r) => r.path.slice(1).map((p, i) => key(r.path[i], p))));
+      for (const r of scen.runs) { if (my !== runId) return; await packet(r, my); await wait(300); }
+    } else {
+      step = 0; renderSteps(); openSheet(); runStep(0);
+    }
+  }
+
+  function renderSteps() {
+    body.innerHTML = `<h3>▶ ${esc(scen.label)}</h3><p class="pm-role">발표 자료의 ${scen.id === 'repl' ? '구성' : '트러블슈팅'} 내용을 단계별로 재현합니다.</p>
+      <div class="pm-sec"><ol class="pm-steps">${scen.steps.map((s, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}">${esc(s.text)}</li>`).join('')}</ol>
+      <div class="pm-act"><button class="pm-btn" type="button" data-step="${step - 1}" ${step === 0 ? 'disabled' : ''}>← 이전</button><button class="pm-btn pri" type="button" data-step="${step + 1}" ${step >= scen.steps.length - 1 ? 'disabled' : ''}>다음 단계 →</button></div></div>
+      <div class="pm-act"><button class="pm-btn" type="button" data-summary>← 프로젝트 요약</button></div>`;
+  }
+
+  async function runStep(i) {
+    if (!scen || i < 0 || i >= scen.steps.length) return;
+    step = i; renderSteps();
+    const s = scen.steps[i], my = ++runId;
+    clearHl(); clearStates(); $('pmFx').innerHTML = '';
+    Object.entries(s.state || {}).forEach(([id, st]) => nodeEl[id].classList.add(st));
+    const ids = Object.keys(s.state || {});
+    Object.entries(s.links || {}).forEach(([k, st]) => { const kk = key(...splitKey(k)); linkEl[kk] && linkEl[kk].classList.add(st); });
+    const pk = s.packet ? s.packet.path : [];
+    focusSet([...new Set([...ids, ...pk])], [...Object.keys(s.links || {}).map((k) => key(...splitKey(k))), ...pk.slice(1).map((p, j) => key(pk[j], p))]);
+    lines.push(''); say(s.log, my);
+    if (s.packet) await packet(s.packet, my);
+  }
+  // 'dc01-core01' 같은 키를 장비 id 둘로 나눔 (id에 '-'가 들어간 경우도 처리)
+  function splitKey(k) { for (let i = 1; i < k.length; i++) if (k[i] === '-' && byId(k.slice(0, i)) && byId(k.slice(i + 1))) return [k.slice(0, i), k.slice(i + 1)]; return k.split('-'); }
+
+  // ---------- 패킷 애니메이션 ----------
+  async function packet(r, my) {
+    const fx = $('pmFx');
+    const segs = r.path.slice(1).map((b, i) => [r.path[i], b]);
+    segs.forEach(([a, b]) => linkEl[key(a, b)] && linkEl[key(a, b)].classList.add('hl'));
+    const dot = el('circle', { r: 6, class: 'pk' }, fx);
+    for (const [a, b] of segs) {
+      if (my !== runId) { dot.remove(); return; }
+      const p = linkEl[key(a, b)]; const len = p.getTotalLength();
+      const s0 = p.getPointAtLength(0), A = byId(a); const fwd = Math.hypot(s0.x - A.x, s0.y - A.y) < Math.hypot(p.getPointAtLength(len).x - A.x, p.getPointAtLength(len).y - A.y);
+      dot.setAttribute('class', 'pk' + (p.classList.contains('vpn') ? ' v' : ''));
+      const dur = reduce ? 0 : Math.max(260, len * 2.4), t0 = performance.now();
+      await new Promise((res) => {
+        const tick = (now) => {
+          if (my !== runId) return res();
+          const k = dur ? Math.min(1, (now - t0) / dur) : 1, pt = p.getPointAtLength((fwd ? k : 1 - k) * len);
+          dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+          k < 1 ? requestAnimationFrame(tick) : res();
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+    const end = byId(r.path.at(-1));
+    if (r.result === 'drop') {
+      dot.setAttribute('class', 'pk x');
+      nodeEl[end.id].classList.add('warn');
+      segs.at(-1) && linkEl[key(...segs.at(-1))].classList.replace('hl', 'bad');
+      el('circle', { cx: end.x, cy: end.y, r: 30, class: 'boom' }, fx);
+      const t = el('text', { x: end.x, y: end.y - 34, 'text-anchor': 'middle', class: 'boom-t' }, fx); t.textContent = '✕ ACL deny';
+    } else {
+      nodeEl[end.id].classList.add('ok');
+      const t = el('text', { x: end.x, y: end.y - 26, 'text-anchor': 'middle', class: 'ok-t' }, fx); t.textContent = '✓ 도달';
+      dot.remove();
+    }
+  }
+
+  // ---------- 열기 · 닫기 · 전환 ----------
+  function open(id, opener) {
+    if (!DATA[id]) return;
+    lastFocus = opener || document.activeElement;
+    cur = id; P = DATA[id]; scen = null; filt = null; runId++;
+    $('pmTitle').textContent = P.title; $('pmTool').textContent = P.tool;
+    $('pmDetail').href = P.detail;
+    $('pmBoot').innerHTML = `Connecting to ${esc(P.console)} … <em>● link up</em>`;
+    if (root.hidden) { root.hidden = false; root.classList.remove('closing'); document.documentElement.style.overflow = 'hidden'; }
+    build(); buildBar(); showSummary(); closeSheet();
+    lines = [`# ${P.console} 콘솔 · 장비를 누르면 발표 자료의 출력이 표시됩니다`]; draw();
+    history.replaceState(null, '', '#project-' + id);
+    setTimeout(() => root.querySelector('.pm-ic').focus(), 30);
+  }
+  function close() {
+    runId++; root.classList.add('closing');
+    setTimeout(() => { root.hidden = true; root.classList.remove('closing'); document.documentElement.style.overflow = ''; }, reduce ? 0 : 190);
+    history.replaceState(null, '', '#projects');
+    lastFocus && lastFocus.focus && lastFocus.focus();
+  }
+  const go = (d) => open(ORDER[(ORDER.indexOf(cur) + d + ORDER.length) % ORDER.length]);
+  root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go); });
+  document.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
+    if (e.key === 'Escape') { if (mobile() && panel.classList.contains('open')) closeSheet(); else close(); return; }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('select,input,.nd')) { go(e.key === 'ArrowRight' ? 1 : -1); return; }
+    if (e.key === 'Tab') { // 포커스를 모달 안에서만 순환
+      const f = [...root.querySelectorAll('button,a[href],select,[tabindex="0"]')].filter((x) => x.offsetParent !== null || x.closest('svg'));
+      const first = f[0], last = f.at(-1);
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // 카드 연결: data-modal 속성이 있는 링크는 모달로 열고, 새 탭 열기(Ctrl/⌘ 클릭)는 상세 페이지로 그대로 둠
+  document.querySelectorAll('[data-modal]').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault(); open(a.dataset.modal, a);
+  }));
+  const m = location.hash.match(/^#project-(\w+)/); if (m && DATA[m[1]]) open(m[1]);
+  window.openProjectModal = open;
+})();

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기업 네트워크 인프라 구축 · 이우진</title>
+<meta name="description" content="Cisco Packet Tracer로 본사·지사 기업 네트워크를 설계하고 VLAN, OSPF, HSRP, NAT, IPsec VPN, ACL, KISA 보안 점검까지 구성한 프로젝트">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/project.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hd">
+  <div class="wrap">
+    <a class="logo" href="index.html#top" aria-label="홈으로"><b>WJ</b>Woojin Lee<i aria-hidden="true"></i></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#top">Home</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#projects" class="on" aria-current="page">Projects</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="ph">
+  <div class="wrap">
+    <a class="back" href="index.html#projects">← 프로젝트 목록</a>
+    <p class="crumb">~/projects/<b>enterprise-network</b></p>
+    <h1>기업 네트워크 인프라 구축</h1>
+    <p class="tool">Cisco Packet Tracer · 본사·지사 내부망 설정과 연결</p>
+    <p class="sum">본사와 지사로 나뉜 기업망을 가정하고 효율성 · 가용성 · 보안성 세 가지 목표로 설계했습니다. 부서별 VLAN과 OSPF로 내부망을 나누고 연결한 뒤, HSRP와 EtherChannel로 이중화하고, NAT · ACL · IPsec VPN과 KISA 기준 보안 점검으로 보안을 갖췄습니다.</p>
+    <ul class="meta">
+      <li><span class="bdg ok">✓ 완료</span></li>
+      <li>발표 <b>2026년 10월</b></li>
+      <li>도구 <b>Cisco Packet Tracer</b></li>
+      <li>거점 <b>본사 · 지사</b></li>
+      <li><span class="todo">수행 기간 · 개인/팀 여부 추가 예정</span></li>
+    </ul>
+    <div class="tags">
+      <span class="tag">VLAN</span><span class="tag">VTP</span><span class="tag">RSTP</span><span class="tag">HSRP</span><span class="tag">EtherChannel</span><span class="tag">OSPF</span><span class="tag">DHCP</span><span class="tag">NAT</span><span class="tag">IPsec VPN</span><span class="tag">ACL</span><span class="tag">KISA 보안 점검</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lay">
+  <aside class="toc" aria-label="목차">
+    <p>CONTENTS</p>
+    <ol>
+      <li><a href="#overview"><span>01</span>개요 · 목표</a></li>
+      <li><a href="#topology"><span>02</span>토폴로지</a></li>
+      <li><a href="#design"><span>03</span>IP · VLAN 설계</a></li>
+      <li><a href="#config"><span>04</span>핵심 구성</a></li>
+      <li><a href="#security"><span>05</span>보안 점검</a></li>
+      <li><a href="#trouble"><span>06</span>트러블슈팅</a></li>
+      <li><a href="#verify"><span>07</span>검증</a></li>
+      <li><a href="#learned"><span>08</span>배운 점</a></li>
+      <li><a href="#files"><span>09</span>첨부 자료</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <!-- 01 개요 -->
+    <section class="sec" id="overview">
+      <header class="rv"><span class="no">01</span><h2>개요 · 목표</h2></header>
+      <p class="lead rv">본사와 지사 두 거점의 내부망을 설계하고, 인터넷(ISP)을 거쳐 서로 안전하게 연결하는 기업 네트워크를 Packet Tracer로 구축했습니다.</p>
+      <h3 class="rv">프로젝트 핵심 목표</h3>
+      <div class="grid3">
+        <div class="box rv"><h4><i>01</i>효율성</h4><ul><li>효율적인 네트워크 구성</li><li>통합 IP 주소 설계</li><li>VLAN 체계</li></ul></div>
+        <div class="box rv"><h4><i>02</i>가용성</h4><ul><li>핵심 장비 이중화</li><li>회선 복구 탄력성</li><li>서비스 연속성 유지</li></ul></div>
+        <div class="box rv"><h4><i>03</i>보안성</h4><ul><li>단말 접속 제어</li><li>내부망 암호화</li><li>구체적인 보안 정책</li></ul></div>
+      </div>
+      <h3 class="rv">진행 순서</h3>
+      <ol class="steps rv">
+        <li><b>요구사항 설계</b><span>네트워크 구조, 서비스 규모, 보안 정책</span></li>
+        <li><b>Topology 구성</b><span>서버 · PC, 네트워크 장비 배치</span></li>
+        <li><b>네트워크 구성</b><span>포트 연결, IP, VLAN, 라우팅, VPN, ACL</span></li>
+        <li><b>보안 점검</b><span>KISA 네트워크 장비 보안 점검</span></li>
+      </ol>
+      <h3 class="rv">Network SPEC (지시 항목)</h3>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>구분</th><th>지시 항목</th></tr></thead>
+          <tbody>
+            <tr><td class="c">1</td><td>내부망 부서별 VLAN</td></tr>
+            <tr><td class="c">2</td><td>본사-지사 VPN 연결 (IPsec)</td></tr>
+            <tr><td class="c">3</td><td>내부망 Dynamic NAT / 배포 서버(DMZ) Static NAT</td></tr>
+            <tr><td class="c">4</td><td>ACL 적용 (외부 IP 차단, 클라우드 접근 제한 등)</td></tr>
+            <tr><td class="c">5</td><td>보안 점검 (네트워크 장비 접근 제한 등)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02 토폴로지 -->
+    <section class="sec" id="topology">
+      <header class="rv"><span class="no">02</span><h2>토폴로지</h2></header>
+      <p class="lead rv">본사(HQ)는 부서별 PC 5개 VLAN과 서버 VLAN, DMZ로 나뉘고, 지사(Branch)는 부서별 4개 VLAN으로 구성됩니다. 두 거점은 각자의 ISP를 거쳐 인터넷에 연결되고, EDGE 라우터 사이에 IPsec VPN 터널을 둡니다.</p>
+      <figure class="rv">
+        <div class="fig"><img src="images/topology-pkt.jpg" alt="본사(HQ)와 지사(Branch) 기업망 토폴로지. 본사는 HR, SALES, DEV, ADMIN, GUEST PC와 DHCP·DNS·NTP·SYSLOG 서버, WEB·FTP가 있는 DMZ로 구성되고, 지사는 HR, SALES, DEV, ADMIN PC와 DHCP 라우터로 구성된다. 두 EDGE-RTR은 ISP와 인터넷을 거쳐 연결되며 사이에 VPN이 있고, 인터넷에는 DEV-CLOUD(150.10.10.1/24)가 연결되어 있다." loading="lazy" width="1800" height="1012"></div>
+        <figcaption>발표 자료의 토폴로지 캡처. 외부 IP: 본사 EDGE-RTR 101.0.113.1/24, 지사 EDGE-RTR 102.0.113.2/24, DEV-CLOUD 150.10.10.1/24</figcaption>
+      </figure>
+      <a class="fig-link" href="images/topology-pkt.jpg" target="_blank" rel="noopener">원본 크기로 보기 ↗</a>
+    </section>
+
+    <!-- 03 설계 -->
+    <section class="sec" id="design">
+      <header class="rv"><span class="no">03</span><h2>IP · VLAN 설계</h2></header>
+      <p class="lead rv">본사는 192.168.10.0/24를 /27 단위로 나눠 부서별 VLAN(10~60)에 배정하고, DMZ는 172.16.10.0/24(VLAN 200)를 씁니다. 지사는 192.168.100.0/24를 같은 방식으로 나눠 VLAN 70~100에 배정했습니다.</p>
+
+      <h3 class="rv">본사(HQ) IP 설정</h3>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>분류</th><th>장비명</th><th>구분</th><th>VLAN</th><th>IP</th><th>G/W</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>HR PC1</td><td class="m">PC1</td><td>pc</td><td class="c">10</td><td class="m">192.168.10.1/27</td><td class="m">192.168.10.30</td><td>외부 HTTP/HTTPS 제한</td></tr>
+            <tr><td>HR PC2</td><td class="m">DHCP1</td><td>pc</td><td class="c">10</td><td class="m">dhcp</td><td class="m">192.168.10.30</td><td>외부 HTTP/HTTPS 제한</td></tr>
+            <tr><td>SALES PC1</td><td class="m">PC2</td><td>pc</td><td class="c">20</td><td class="m">192.168.10.33/27</td><td class="m">192.168.10.63</td><td>ICMP 제한</td></tr>
+            <tr><td>SALES PC2</td><td class="m">DHCP2</td><td>pc</td><td class="c">20</td><td class="m">dhcp</td><td class="m">192.168.10.63</td><td>ICMP 제한</td></tr>
+            <tr><td>DEV PC1</td><td class="m">PC3</td><td>pc</td><td class="c">30</td><td class="m">192.168.10.65/27</td><td class="m">192.168.10.95</td><td>DEV-CLOUD 접근 가능</td></tr>
+            <tr><td>DEV PC2</td><td class="m">DHCP3</td><td>pc</td><td class="c">30</td><td class="m">dhcp</td><td class="m">192.168.10.95</td><td>DEV-CLOUD 접근 가능</td></tr>
+            <tr><td>ADMIN PC1</td><td class="m">PC4</td><td>pc</td><td class="c">40</td><td class="m">192.168.10.97/27</td><td class="m">192.168.10.126</td><td>네트워크 장비 접근 가능</td></tr>
+            <tr><td>ADMIN PC2</td><td class="m">DHCP4</td><td>pc</td><td class="c">40</td><td class="m">dhcp</td><td class="m">192.168.10.126</td><td></td></tr>
+            <tr><td>GUEST PC1</td><td class="m">PC5</td><td>pc</td><td class="c">50</td><td class="m">192.168.10.129/27</td><td class="m">192.168.10.158</td><td>내부망 접근 제한</td></tr>
+            <tr><td>GUEST PC2</td><td class="m">DHCP5</td><td>pc</td><td class="c">50</td><td class="m">dhcp</td><td class="m">192.168.10.158</td><td>내부망 접근 제한</td></tr>
+            <tr><td>내부망 DHCP server</td><td class="m">DHCP</td><td>server</td><td class="c">60</td><td class="m">192.168.10.161/27</td><td class="m">192.168.10.190</td><td>main PC DHCP</td></tr>
+            <tr><td>내부망 DNS server</td><td class="m">DNS</td><td>server</td><td class="c">60</td><td class="m">192.168.10.162/27</td><td class="m">192.168.10.190</td><td>name=장비명</td></tr>
+            <tr><td>내부망 NTP server</td><td class="m">NTP</td><td>server</td><td class="c">60</td><td class="m">192.168.10.163/27</td><td class="m">192.168.10.190</td><td>네트워크 장비 시간 동기화</td></tr>
+            <tr><td>내부망 SYSLOG server</td><td class="m">SYSLOG</td><td>server</td><td class="c">60</td><td class="m">192.168.10.164/27</td><td class="m">192.168.10.190</td><td>SYSLOG 저장</td></tr>
+            <tr><td>DMZ WEB server</td><td class="m">WEB</td><td>server</td><td class="c">200</td><td class="m">172.16.10.10/24</td><td class="m">172.16.10.254</td><td>NAT static 101.0.113.3</td></tr>
+            <tr><td>DMZ FTP server</td><td class="m">FTP</td><td>server</td><td class="c">200</td><td class="m">172.16.10.11/24</td><td class="m">172.16.10.254</td><td>NAT static 101.0.113.4</td></tr>
+            <tr><td>DMZ DB server</td><td class="m">DB</td><td>server</td><td class="c">200</td><td class="m">172.16.10.12/24</td><td class="m">172.16.10.254</td><td>NAT static 101.0.113.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="rv">지사(Branch) IP 설정</h3>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>분류</th><th>이름</th><th>구분</th><th>VLAN</th><th>IP</th><th>G/W</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>HR PC1</td><td class="m">PC6</td><td>pc</td><td class="c">70</td><td class="m">192.168.100.1/27</td><td class="m">192.168.100.30</td><td>외부 HTTP/HTTPS 제한</td></tr>
+            <tr><td>HR PC2</td><td class="m">DHCP6</td><td>pc</td><td class="c">70</td><td class="m">DHCP</td><td class="m">192.168.100.30</td><td>외부 HTTP/HTTPS 제한</td></tr>
+            <tr><td>SALES PC1</td><td class="m">PC7</td><td>pc</td><td class="c">80</td><td class="m">192.168.100.33/27</td><td class="m">192.168.100.62</td><td>icmp 제한</td></tr>
+            <tr><td>SALES PC2</td><td class="m">DHCP7</td><td>pc</td><td class="c">80</td><td class="m">DHCP</td><td class="m">192.168.100.62</td><td>icmp 제한</td></tr>
+            <tr><td>DEV PC1</td><td class="m">PC8</td><td>pc</td><td class="c">90</td><td class="m">192.168.100.65/27</td><td class="m">192.168.100.94</td><td>DEV-CLOUD 접근 가능</td></tr>
+            <tr><td>DEV PC2</td><td class="m">DHCP8</td><td>pc</td><td class="c">90</td><td class="m">DHCP</td><td class="m">192.168.100.94</td><td>DEV-CLOUD 접근 가능</td></tr>
+            <tr><td>ADMIN PC1</td><td class="m">PC9</td><td>pc</td><td class="c">100</td><td class="m">192.168.100.97/27</td><td class="m">192.168.100.126</td><td>네트워크 장비 접근 가능</td></tr>
+            <tr><td>ADMIN PC2</td><td class="m">DHCP9</td><td>pc</td><td class="c">100</td><td class="m">DHCP</td><td class="m">192.168.100.126</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="more rv">
+        <summary>본사 네트워크 장비 설정 보기</summary>
+        <div>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>장비명</th><th>장비</th><th>인터페이스 (연결 장비)</th><th>IP</th><th>라우팅</th><th>기능</th></tr></thead>
+              <tbody>
+                <tr><td class="m" rowspan="3">CORE-SW1</td><td rowspan="3">L3 SW</td><td class="m">Gi0/1 (EDGE-RTR)</td><td class="m">10.10.10.1/30</td><td>OSPF 1</td><td></td></tr>
+                <tr><td class="m">fa0/1-6 (SW1-6)</td><td></td><td>SW-port</td><td>HSRP</td></tr>
+                <tr><td class="m">fa0/10-11 (CORE-SW2)</td><td></td><td>SW-port</td><td>Etherchannel</td></tr>
+                <tr><td class="m" rowspan="3">CORE-SW2</td><td rowspan="3">L3 SW</td><td class="m">Gi0/2 (EDGE-RTR)</td><td class="m">10.10.10.5/30</td><td>OSPF 1</td><td></td></tr>
+                <tr><td class="m">fa0/1-6 (SW1-6)</td><td></td><td>SW-port</td><td>HSRP</td></tr>
+                <tr><td class="m">fa0/10-11 (CORE-SW2)</td><td></td><td>SW-port</td><td>Etherchannel</td></tr>
+                <tr><td class="m" rowspan="3">EDGE-RTR</td><td rowspan="3">Router</td><td class="m">Gig0/1 (CORE-SW1)</td><td class="m">10.10.10.2/30</td><td>OSPF 1</td><td></td></tr>
+                <tr><td class="m">Gig0/2 (CORE-SW2)</td><td class="m">10.10.10.6/30</td><td>OSPF 1</td><td></td></tr>
+                <tr><td class="m">Se0/0/0 (ISP-1) (DCE)</td><td class="m">101.0.113.1/24</td><td>default route</td><td>내부망 NAT</td></tr>
+                <tr><td class="m">SW1</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.10.27</td><td>SW-port</td><td>VLAN 10</td></tr>
+                <tr><td class="m">SW2</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.10.60</td><td>SW-port</td><td>VLAN 20</td></tr>
+                <tr><td class="m">SW3</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.10.92</td><td>SW-port</td><td>VLAN 30</td></tr>
+                <tr><td class="m">SW4</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.10.123</td><td>SW-port</td><td>VLAN 40</td></tr>
+                <tr><td class="m">SW5</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.10.155</td><td>SW-port</td><td>VLAN 50</td></tr>
+                <tr><td class="m">SW6</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(server)</td><td class="m">192.168.10.187</td><td>SW-port</td><td>VLAN 60</td></tr>
+                <tr><td class="m">DMZ-SW</td><td>L2 SW</td><td class="m">Fa0/24(CORE-SW), Fa0/1-3(server)</td><td class="m">172.16.10.251</td><td>SW-port</td><td>VLAN 200</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="more rv">
+        <summary>지사 네트워크 장비 설정 보기</summary>
+        <div>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>장비명</th><th>장비</th><th>인터페이스</th><th>IP</th><th>라우팅</th><th>기능</th></tr></thead>
+              <tbody>
+                <tr><td class="m" rowspan="3">CORE-SW3</td><td rowspan="3">L3 SW</td><td class="m">Gi0/1(EDGE-RTR2)</td><td class="m">10.10.20.2/30</td><td>OSPF</td><td></td></tr>
+                <tr><td class="m">fa0/1-4 (SW7-10)</td><td></td><td>OSPF</td><td>VLAN</td></tr>
+                <tr><td class="m">fa0/10-11 (CORE-SW4)</td><td></td><td>SW-port</td><td>Etherchannel</td></tr>
+                <tr><td class="m" rowspan="3">CORE-SW4</td><td rowspan="3">L3 SW</td><td class="m">Gi0/2(EDGE-RTR1)</td><td class="m">10.10.20.6/30</td><td>OSPF</td><td></td></tr>
+                <tr><td class="m">fa0/1-4 (SW7-10)</td><td></td><td>OSPF</td><td>VLAN</td></tr>
+                <tr><td class="m">fa0/10-11 (CORE-SW3)</td><td></td><td>SW-port</td><td>Etherchannel</td></tr>
+                <tr><td class="m" rowspan="2">DHCP-RTR</td><td rowspan="2">Router</td><td class="m">fa0/0 (CORE-SW3)</td><td class="m">10.10.20.9/30</td><td>OSPF</td><td></td></tr>
+                <tr><td class="m">fa0/1 (CORE-SW4)</td><td class="m">10.10.20.13/30</td><td>OSPF</td><td></td></tr>
+                <tr><td class="m" rowspan="3">EDGE-RTR2</td><td rowspan="3">Router</td><td class="m">Gig0/1 (CORE-SW3)</td><td class="m">10.10.20.1/30</td><td>OSPF</td><td></td></tr>
+                <tr><td class="m">Gig0/2 (CORE-SW4)</td><td class="m">10.10.20.5/30</td><td>OSPF</td><td></td></tr>
+                <tr><td class="m">Se0/0/0 (ISP-2) (DCE)</td><td class="m">102.0.113.2/24</td><td>Default route</td><td>내부망 NAT</td></tr>
+                <tr><td class="m">SW7</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.100.27</td><td>SW-port</td><td>VLAN 70</td></tr>
+                <tr><td class="m">SW8</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.100.60</td><td>SW-port</td><td>VLAN 80</td></tr>
+                <tr><td class="m">SW9</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.100.92</td><td>SW-port</td><td>VLAN 90</td></tr>
+                <tr><td class="m">SW10</td><td>L2 SW</td><td class="m">Fa0/1-2(CORE-SW), Fa0/3-4(pc)</td><td class="m">192.168.100.123</td><td>SW-port</td><td>VLAN 100</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <h3 class="rv">WAN 구성</h3>
+      <ul class="kv rv">
+        <li>HQ ↔ ISP-1<b>101.0.113.0/24</b></li>
+        <li>ISP-1 ↔ ISP-2<b>12.12.12.0/30</b></li>
+        <li>ISP-2 ↔ BRANCH<b>102.0.113.0/24</b></li>
+        <li>DEV-Server (DEV-CLOUD)<b>150.10.10.0/24</b></li>
+        <li>Internet-User<b>111.0.0.0/24</b></li>
+        <li>ISP 간 라우팅<b>Static Routing</b></li>
+      </ul>
+    </section>
+
+    <!-- 04 핵심 구성 -->
+    <section class="sec" id="config">
+      <header class="rv"><span class="no">04</span><h2>핵심 구성</h2></header>
+      <p class="lead rv">본사 내부망을 기준으로 정리한 구성입니다. 항목을 누르면 실제 설정과 확인 출력을 볼 수 있습니다. 지사도 같은 구조(VTP server, RSTP Primary, HSRP Active는 CORE-SW3, ip helper-address 10.10.20.13)로 구성했습니다.</p>
+      <div class="cfg">
+        <details class="rv">
+          <summary><span class="k">VLAN</span><span><b>VLAN · VTP</b><small>부서별 VLAN 분리, CORE-SW1을 VTP Server로 VLAN 정보 배포</small></span></summary>
+          <div class="body">
+            <ul><li>VTP Domain <code>ABC</code>, CORE-SW1 = VTP Server, 나머지 스위치는 Client · Transparent 모드로 구성</li><li>VLAN 10 HR · 20 SALES · 30 DEV · 40 ADMIN · 50 GUEST · 60 SERVER · 200 DMZ</li></ul>
+<pre class="cli"><span class="p">CORE-SW1#</span>show vlan brief
+VLAN Name        Status
+10   HR          active
+20   SALES       active
+30   DEV         active
+40   ADMIN       active
+50   GUEST       active
+60   SERVER      active
+200  DMZ         active
+
+<span class="p">CORE-SW1#</span>show vtp status
+VTP Domain Name                 : ABC
+VTP Operating Mode              : Server</pre>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">STP</span><span><b>RSTP</b><small>RSTP Primary · Secondary 구성, CORE-SW1이 모든 VLAN의 Root Bridge</small></span></summary>
+          <div class="body">
+<pre class="cli"><span class="p">CORE-SW1#</span>sh spanning-tree summary
+Switch is in rapid-pvst mode
+Root bridge for: HR SALES DEV ADMIN GUEST SERVER DMZ</pre>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">HSRP</span><span><b>HSRP 게이트웨이 이중화</b><small>VLAN별 가상 게이트웨이, CORE-SW1 Active(priority 110) · CORE-SW2 Standby</small></span></summary>
+          <div class="body">
+<pre class="cli"><span class="p">CORE-SW1#</span>show running-config
+interface Vlan10
+  ip address 192.168.10.29 255.255.255.224
+  ip helper-address 192.168.10.161
+  standby version 2
+  standby 10 ip 192.168.10.30
+  standby 10 priority 110
+  standby 10 preempt</pre>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">LACP</span><span><b>EtherChannel</b><small>코어 스위치 간 Fa0/10-11을 Port-channel 1로 묶은 트렁크</small></span></summary>
+          <div class="body">
+<pre class="cli"><span class="p">CORE-SW1#</span>show running-config
+interface Port-channel1
+  switchport trunk allowed vlan 10,20,30,40,50,60,200
+  switchport trunk encapsulation dot1q
+  switchport mode trunk
+!
+interface FastEthernet0/10
+  switchport trunk allowed vlan 10,20,30,40,50,60,200
+  switchport trunk encapsulation dot1q
+  switchport mode trunk
+  channel-group 1 mode active</pre>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">OSPF</span><span><b>OSPF 1 Area 0 · Default Route</b><small>내부 경로는 OSPF로 공유, 외부는 기본 경로를 ISP로 보내고 OSPF로 전파</small></span></summary>
+          <div class="body">
+<pre class="cli"><span class="p">EDGE-RTR#</span>show running-config
+router ospf 1
+  router-id 1.1.1.1
+  log-adjacency-changes
+  network 10.10.10.0 0.0.0.3 area 0
+  network 10.10.10.4 0.0.0.3 area 0
+  default-information originate
+!
+ip route 0.0.0.0 0.0.0.0 101.0.113.2</pre>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">DHCP</span><span><b>DHCP · DNS</b><small>내부망 DHCP 192.168.10.161, DNS 192.168.10.162. 각 VLAN에서 ip helper-address로 중계</small></span></summary>
+          <div class="body">
+            <ul><li>일반 PC와 서버는 Static, 그 외 PC는 DHCP로 주소를 받습니다.</li><li>VLAN 인터페이스마다 <code>ip helper-address 192.168.10.161</code>을 설정했습니다.</li></ul>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">NAT</span><span><b>Dynamic NAT · Static NAT</b><small>내부망은 EDGE-RTR 외부 주소로 PAT, DMZ 서버는 공인 IP로 1:1 변환</small></span></summary>
+          <div class="body">
+            <div class="tbl" style="margin-bottom:14px">
+              <table>
+                <thead><tr><th>내부망</th><th>NAT type</th><th>변환 주소</th></tr></thead>
+                <tbody>
+                  <tr><td>VLAN 10~50</td><td>Dynamic</td><td class="m">101.0.113.1/24</td></tr>
+                  <tr><td>VLAN 60</td><td>DENY IP</td><td>내부망 전용</td></tr>
+                  <tr><td>WEB</td><td>Static</td><td class="m">101.0.113.3/24</td></tr>
+                  <tr><td>DB</td><td>Static</td><td class="m">101.0.113.4/24</td></tr>
+                  <tr><td>FTP</td><td>Static</td><td class="m">101.0.113.5/24</td></tr>
+                </tbody>
+              </table>
+            </div>
+<pre class="cli"><span class="p">EDGE-RTR#</span>show running-config
+interface Serial0/0/0
+  ip address 101.0.113.1 255.255.255.0
+  encapsulation ppp
+  ip nat outside
+  ip access-group 100 in
+  crypto map VPN-MAP
+!
+ip nat inside source list 101 interface Serial0/0/0 overload
+ip nat inside source static 172.16.10.10 101.0.113.3
+!
+<span class="c">! VPN 대상 트래픽은 NAT에서 제외</span>
+access-list 101 deny   ip 192.168.10.0 0.0.0.127 192.168.100.0 0.0.0.127
+access-list 101 permit ip 192.168.10.0 0.0.0.127 any</pre>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">VPN</span><span><b>Site-to-Site IPsec VPN</b><small>본사 EDGE-RTR ↔ 지사 EDGE-RTR2, AES-256 · 사전 공유 키 · ESP-AES/SHA-HMAC</small></span></summary>
+          <div class="body">
+            <ul>
+              <li>ISAKMP 정책(policy 10): AES 256비트 암호화, 사전 공유 키 인증, Diffie-Hellman 그룹 5 (※ 실제로는 14 이상 권장)</li>
+              <li>암호화 방식: transform-set <code>VPN-SET</code> (esp-aes, esp-sha-hmac)</li>
+              <li>Peer IP: 102.0.113.2 (Branch 외부 IP), 대상 트래픽: ACL 110</li>
+              <li>암호화 맵 <code>VPN-MAP</code>을 Serial0/0/0에 적용 (본사 VLAN 10,20,30,40,60,200 ↔ 지사 VLAN 70,80,80,100 permit)</li>
+            </ul>
+<pre class="cli">crypto isakmp policy 10
+  encr aes 256
+  authentication pre-share
+  group 5
+!
+crypto isakmp key vpnabc address 102.0.113.2
+!
+crypto ipsec transform-set VPN-SET esp-aes esp-sha-hmac
+!
+crypto map VPN-MAP 10 ipsec-isakmp
+  description VPN connection to EDGE-RTR2
+  set peer 102.0.113.2
+  set transform-set VPN-SET
+  match address 110</pre>
+          </div>
+        </details>
+        <details class="rv">
+          <summary><span class="k">ACL</span><span><b>ACL 정책</b><small>외부 IP 차단, VPN·NAT 범위 지정, 부서별 정책, 관리자 원격 접속 제한</small></span></summary>
+          <div class="body">
+            <div class="tbl" style="margin-bottom:14px">
+              <table>
+                <thead><tr><th>ACL</th><th>용도</th></tr></thead>
+                <tbody>
+                  <tr><td class="m">100</td><td>외부 IP 차단 (Serial0/0/0 in)</td></tr>
+                  <tr><td class="m">101</td><td>VPN 범위 제외 NAT 범위</td></tr>
+                  <tr><td class="m">102~109</td><td>내부망 정책별 ACL: HR http·https 차단, SALES ICMP 차단, DEV만 DEV-Cloud 접속 허용</td></tr>
+                  <tr><td class="m">110</td><td>VPN 범위</td></tr>
+                  <tr><td class="m">ADMIN_ONLY</td><td>원격 접속 허용 리스트 (192.168.10.97만 허용)</td></tr>
+                </tbody>
+              </table>
+            </div>
+<pre class="cli"><span class="p">EDGE-RTR#</span>show access-lists
+Extended IP access list 100
+    10 deny ip any 192.168.10.0 0.0.0.255
+    20 deny ip any 172.16.10.0 0.0.0.255
+    30 permit tcp any host 101.0.113.3 eq www
+    40 permit tcp any host 101.0.113.3 eq 443
+    50 deny ip any host 101.0.113.3
+    60 permit ip any any (2242 match(es))
+Extended IP access list 102
+    10 deny tcp 192.168.10.0 0.0.0.31 any eq www
+    20 deny tcp 192.168.10.0 0.0.0.31 any eq 443
+    30 deny icmp 192.168.10.32 0.0.0.31 any
+    40 permit ip 192.168.10.64 0.0.0.31 host 150.10.10.1
+    50 deny ip any host 150.10.10.1
+    60 permit ip any any (3003 match(es))</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 05 보안 점검 -->
+    <section class="sec" id="security">
+      <header class="rv"><span class="no">05</span><h2>보안 점검</h2></header>
+      <p class="lead rv">KISA 네트워크 장비 보안 점검 기준으로 라우터 2대, L3 스위치 4대, L2 스위치 11대를 점검했고, 15개 항목 모두 "양호"로 조치했습니다. 추가로 L2 스위치에 Port-security, Portfast, BPDU Guard를 적용했습니다.</p>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th>구분</th><th>항목코드</th><th>점검 항목</th><th>적용 내용</th><th>결과</th></tr></thead>
+          <tbody>
+            <tr><td>계정 관리</td><td class="m">N-01</td><td>비밀번호 설정</td><td>기본 비밀번호를 관리기관의 비밀번호 작성규칙을 준용하여 변경</td><td class="ok">양호</td></tr>
+            <tr><td>계정 관리</td><td class="m">N-02</td><td>비밀번호 복잡성 설정</td><td>관리기관의 비밀번호 작성규칙에 맞게 비밀번호 복잡성 정책 및 비밀번호 설정</td><td class="ok">양호</td></tr>
+            <tr><td>계정 관리</td><td class="m">N-03</td><td>암호화된 비밀번호 가용</td><td>비밀번호 암호화 설정 적용</td><td class="ok">양호</td></tr>
+            <tr><td>계정 관리</td><td class="m">N-04</td><td>계정 잠금 임계값 설정</td><td>로그인 실패 임계값을 5회 이하로 설정</td><td class="ok">양호</td></tr>
+            <tr><td>접근 관리</td><td class="m">N-06</td><td>VTY 접근 ACL 설정</td><td>가상 터미널(VTY)에 특정 IP주소만 접근할 수 있도록 설정</td><td class="ok">양호</td></tr>
+            <tr><td>접근 관리</td><td class="m">N-07</td><td>세션 종료 시간 설정</td><td>Session Timeout 설정</td><td class="ok">양호</td></tr>
+            <tr><td>접근 관리</td><td class="m">N-08</td><td>안전한 원격 접속 사용</td><td>VTY에 SSH 접근만 할 수 있도록 설정</td><td class="ok">양호</td></tr>
+            <tr><td>접근 관리</td><td class="m">N-10</td><td>로그온 경고 메시지 설정</td><td>네트워크 장비 접속 시 경고 메시지 설정</td><td class="ok">양호</td></tr>
+            <tr><td>로그 관리</td><td class="m">N-13</td><td>로깅 버퍼 크기 설정</td><td>장비 성능을 고려한 최대 버퍼 크기 설정</td><td class="ok">양호</td></tr>
+            <tr><td>로그 관리</td><td class="m">N-15</td><td>NTP 및 시각 동기화 설정</td><td>NTP 사용 시 신뢰할 수 있는 서버로 설정</td><td class="ok">양호</td></tr>
+            <tr><td>로그 관리</td><td class="m">N-16</td><td>Timestamp 로그 설정</td><td>로그에 시간 정보가 기록될 수 있도록 timestamp 로그 설정</td><td class="ok">양호</td></tr>
+            <tr><td>기능 관리</td><td class="m">N-17</td><td>SNMP 서비스 확인</td><td>SNMP 설정 없음 확인</td><td class="ok">양호</td></tr>
+            <tr><td>기능 관리</td><td class="m">N-24</td><td>미사용 인터페이스 비활성화</td><td>SW 미사용 포트에 shutdown 적용</td><td class="ok">양호</td></tr>
+            <tr><td>기능 관리</td><td class="m">N-30</td><td>CDP 서비스 차단</td><td>no cdp run 적용 또는 기존 설정 확인</td><td class="ok">양호</td></tr>
+            <tr><td>기능 관리</td><td class="m">N-36</td><td>Domain Lookup 차단</td><td>no ip domain-lookup 적용 확인</td><td class="ok">양호</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="more rv">
+        <summary>점검 대상 장비 · 관리 IP 보기</summary>
+        <div>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>구분</th><th>장비명</th><th>관리 IP</th><th>역할</th></tr></thead>
+              <tbody>
+                <tr><td>라우터</td><td class="m">EDGE-RTR</td><td class="m">10.10.10.2</td><td>본사 내부망/WAN 경계 라우팅</td></tr>
+                <tr><td>라우터</td><td class="m">EDGE-RTR2</td><td class="m">10.10.20.1</td><td>지사 내부망/WAN 경계 라우터</td></tr>
+                <tr><td>L3 스위치</td><td class="m">CORE-SW1</td><td class="m">10.10.10.1</td><td>본사 내부망 코어 스위치</td></tr>
+                <tr><td>L3 스위치</td><td class="m">CORE-SW2</td><td class="m">10.10.10.5</td><td>본사 내부망 코어 스위치</td></tr>
+                <tr><td>L3 스위치</td><td class="m">CORE-SW3</td><td class="m">10.10.20.2</td><td>지사 내부망 코어 스위치</td></tr>
+                <tr><td>L3 스위치</td><td class="m">CORE-SW4</td><td class="m">10.10.20.4</td><td>지사 내부망 코어 스위치</td></tr>
+                <tr><td>L2 스위치</td><td class="m">SW1~SW5</td><td class="m">192.168.10.27 / .60 / .92 / .123 / .155</td><td>사용자 pc 접속 스위치</td></tr>
+                <tr><td>L2 스위치</td><td class="m">SW6</td><td class="m">192.168.10.187</td><td>본사 서버 접속 스위치</td></tr>
+                <tr><td>L2 스위치</td><td class="m">SW7~SW10</td><td class="m">192.168.100.27 / .60 / .92 / .123</td><td>사용자 pc 접속 스위치</td></tr>
+                <tr><td>L2 스위치</td><td class="m">DMZ-SW</td><td class="m">172.16.10.252</td><td>외부 배포 서버 접속 스위치</td></tr>
+                <tr><td>NTP 서버</td><td class="m">NTP</td><td class="m">192.168.10.163</td><td>네트워크 장비 시간 동기화</td></tr>
+                <tr><td>SYSLOG 서버</td><td class="m">SYSLOG</td><td class="m">192.168.10.164</td><td>네트워크 장비 SYSLOG 저장</td></tr>
+                <tr><td>관리pc</td><td class="m">PC4</td><td class="m">192.168.10.97/27</td><td>네트워크 장비 원격 접속</td></tr>
+                <tr><td>관리pc</td><td class="m">PC8</td><td class="m">192.168.100.97/27</td><td>네트워크 장비 원격 접속</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <h3 class="rv">적용한 설정</h3>
+      <div class="grid2">
+        <div class="rv">
+          <p class="cli-h"><span>계정 관리 · 접근 관리</span><span>N-01~04 · N-06~08 · N-36</span></p>
+<pre class="cli"><span class="p">EDGE-RTR#</span>show running-config
+service password-encryption
+security passwords min-length 8
+login block-for 120 attempts 5 within 60
+no ip domain-lookup
+!
+ip access-list standard ADMIN_ONLY
+ permit host 192.168.10.97
+ deny any
+!
+line vty 0 4
+  access-class ADMIN_ONLY in
+  exec-timeout 8 0
+  login local
+  transport input ssh</pre>
+        </div>
+        <div class="rv">
+          <p class="cli-h"><span>로그 관리 · L2 스위치 보안</span><span>N-15 · N-16 · N-24 · N-30</span></p>
+<pre class="cli">service timestamps log datetime msec
+logging trap debugging
+logging 192.168.10.164
+ntp server 192.168.10.163
+!
+<span class="p">SW1#</span>show running-config
+interface FastEthernet0/3
+  switchport access vlan 10
+  switchport mode access
+  switchport port-security
+  switchport port-security mac-address sticky
+  switchport port-security violation restrict
+  spanning-tree portfast
+  spanning-tree bpduguard enable
+!
+no cdp run</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 트러블슈팅 -->
+    <section class="sec" id="trouble">
+      <header class="rv"><span class="no">06</span><h2>트러블슈팅</h2></header>
+      <div class="placeholder rv">
+        <p>추가 예정: 구성 중에 실제로 막혔던 문제 1~2건을 "문제 → 원인 → 해결" 순서로 정리해 넣을 자리입니다.</p>
+        <p>발표 자료에는 트러블슈팅 내용이 없어 비워 두었습니다.</p>
+      </div>
+    </section>
+
+    <!-- 07 검증 -->
+    <section class="sec" id="verify">
+      <header class="rv"><span class="no">07</span><h2>검증</h2></header>
+      <p class="lead rv">설정 후 show 명령과 시뮬레이터 ping으로 의도한 대로 동작하는지 확인했습니다.</p>
+      <ul class="checks rv">
+        <li><div><b>HSRP</b> <span>· show standby brief: 본사 VLAN 10~60 모두 CORE-SW1이 Active</span></div></li>
+        <li><div><b>OSPF</b> <span>· show ip route: EDGE-RTR이 OSPF로 본사 /27 서브넷 6개와 DMZ 경로를 학습, 기본 경로는 ISP로</span></div></li>
+        <li><div><b>IPsec VPN</b> <span>· PC1 ↔ PC6 ping 후 show crypto ipsec sa: 암호화 39개, 복호화 37개 패킷, 상태 ACTIVE</span></div></li>
+        <li><div><b>NTP</b> <span>· show clock detail: Time source is NTP</span></div></li>
+      </ul>
+      <div class="grid2" style="margin-top:20px">
+        <div class="rv">
+          <p class="cli-h"><span>HSRP 상태</span><span>CORE-SW1</span></p>
+<pre class="cli"><span class="p">CORE-SW1#</span>show standby brief
+Interface Grp Pri P State  Active Standby        Virtual IP
+Vl10      10  110 P <span class="g">Active</span> local  192.168.10.28  192.168.10.30
+Vl20      20  110 P <span class="g">Active</span> local  192.168.10.61  192.168.10.63
+Vl30      30  110 P <span class="g">Active</span> local  192.168.10.93  192.168.10.95
+Vl40      40  110 P <span class="g">Active</span> local  192.168.10.124 192.168.10.126
+Vl50      50  110 P <span class="g">Active</span> local  192.168.10.156 192.168.10.158
+Vl60      60  110 P <span class="g">Active</span> local  192.168.10.188 192.168.10.190</pre>
+        </div>
+        <div class="rv">
+          <p class="cli-h"><span>라우팅 테이블</span><span>EDGE-RTR</span></p>
+<pre class="cli"><span class="p">EDGE-RTR#</span>sh ip route
+O    172.16.10.0/24 [110/2] via 10.10.10.1
+     192.168.10.0/27 is subnetted, 6 subnets
+O    192.168.10.0/27 [110/2] via 10.10.10.1
+O    192.168.10.32/27 [110/2] via 10.10.10.1
+O    192.168.10.64/27 [110/2] via 10.10.10.1
+O    192.168.10.96/27 [110/2] via 10.10.10.1
+O    192.168.10.128/27 [110/2] via 10.10.10.1
+O    192.168.10.160/27 [110/2] via 10.10.10.1
+S*   0.0.0.0/0 [1/0] via 101.0.113.2</pre>
+        </div>
+        <div class="rv">
+          <p class="cli-h"><span>VPN 터널 (PC1 ↔ PC6 ping 후)</span><span>EDGE-RTR</span></p>
+<pre class="cli"><span class="p">EDGE-RTR#</span>show crypto ipsec sa
+interface: Serial0/0/0
+  Crypto map tag: VPN-MAP, local addr 101.0.113.1
+  local  ident: (192.168.10.0/255.255.255.128/0/0)
+  remote ident: (192.168.100.0/255.255.255.128/0/0)
+  current_peer 102.0.113.2 port 500
+  #pkts encaps: 39, #pkts encrypt: 39
+  #pkts decaps: 37, #pkts decrypt: 37
+  inbound esp sas:
+    transform: esp-aes esp-sha-hmac
+    Status: <span class="g">ACTIVE</span></pre>
+        </div>
+        <div class="rv">
+          <p class="cli-h"><span>NTP 시각 동기화</span><span>EDGE-RTR</span></p>
+<pre class="cli"><span class="p">EDGE-RTR#</span>show clock detail
+4:50:25.847 UTC Wed Oct 21 2026
+Time source is <span class="g">NTP</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 배운 점 -->
+    <section class="sec" id="learned">
+      <header class="rv"><span class="no">08</span><h2>배운 점</h2></header>
+      <h3 class="rv">주요 구현 기술 정리</h3>
+      <div class="tbl rv">
+        <table>
+          <tbody>
+            <tr><td class="m">VLAN</td><td>보안 및 효율성 향상을 위해 네트워크를 논리적으로 분할</td></tr>
+            <tr><td class="m">OSPF</td><td>내부망의 효율적인 경로 공유를 위해 사용되는 동적 라우팅 프로토콜</td></tr>
+            <tr><td class="m">ACL</td><td>보안 강화를 위해 트래픽 권한 정의</td></tr>
+            <tr><td class="m">NAT</td><td>내부 사설 IP 주소를 인터넷 접속을 위한 공용 IP 주소로 변환</td></tr>
+            <tr><td class="m">IPSec VPN</td><td>원격 사이트 간에 안전하고 암호화된 터널을 구축</td></tr>
+            <tr><td class="m">DMZ</td><td>공공 서비스를 제공하는 공간</td></tr>
+            <tr><td class="m">DHCP</td><td>클라이언트 장치에 동적 IP 주소 할당</td></tr>
+            <tr><td class="m">STP</td><td>스위치 간에 발생하는 루핑(Looping)을 막아주는 프로토콜</td></tr>
+            <tr><td class="m">HSRP</td><td>게이트웨이 이중화 및 고가용성을 보장</td></tr>
+            <tr><td class="m">EtherChannel</td><td>여러 물리적 포트를 하나의 논리적 인터페이스로 묶어 대역폭 확장</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="placeholder rv" style="margin-top:20px">
+        <p>추가 예정: 직접 느낀 배운 점을 써 주세요.</p>
+        <p>예시 방향: IPsec VPN에 DH 그룹 5를 썼지만 실무에서는 14 이상이 권장된다는 점처럼, "동작하는 설정"과 "권장되는 설정"이 다를 수 있다는 것.</p>
+      </div>
+    </section>
+
+    <!-- 09 첨부 -->
+    <section class="sec" id="files">
+      <header class="rv"><span class="no">09</span><h2>첨부 자료</h2></header>
+      <p class="lead rv">발표 자료에 첨부된 파일 목록입니다. 파일을 받으면 이 자리에 연결합니다.</p>
+      <div class="files rv">
+        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg><div><b>검증 동영상</b><small>추가 예정</small></div></div>
+        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><div><b>프로젝트.pkt</b><small>추가 예정</small></div></div>
+        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg><div><b>프로젝트 관리대장</b><small>추가 예정</small></div></div>
+        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><div><b>보안점검 보고서</b><small>추가 예정</small></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="wrap pn">
+  <a href="index.html#projects"><small>← 목록</small><b>전체 프로젝트</b></a>
+  <a class="nx" href="project-ad.html"><small>다음 프로젝트 →</small><b>Active Directory 기반 인프라 구축</b></a>
+</div>
+
+<footer class="ft"><div class="wrap"><span>© 2026 이우진 Woojin Lee</span><span>Network Infrastructure Engineer</span></div></footer>
+<script src="js/project.js"></script>
+</body>
+</html>
