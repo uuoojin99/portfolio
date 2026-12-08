@@ -13,6 +13,7 @@
 | `index.html` | 메인 한 페이지 (소개 · About · 프로젝트 · 기술 · 자격증 · 연락) |
 | `project-network.html` | 기업 네트워크 프로젝트 상세 페이지 |
 | `project-ad.html` | Active Directory 프로젝트 상세 페이지 |
+| `css/theme.css`, `js/theme.js` | 공용 디자인 시스템 (다크/라이트 토큰, 배경 효과, 헤더, 테마 전환) |
 | `js/topology-data.js` | 프로젝트 모달의 장비 · 연결 · 시나리오 데이터 |
 | `js/modal.js`, `css/modal.css` | 프로젝트 모달 (인터랙티브 토폴로지) |
 | `js/project.js`, `css/project.css` | 상세 페이지 공용 스크립트 · 스타일 |
