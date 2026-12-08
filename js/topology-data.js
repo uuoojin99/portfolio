@@ -183,4 +183,16 @@ window.TOPOLOGY = {
         ] },
     ],
   },
+  // 진행 중인 프로젝트: 내용이 생기기 전까지 자리 표시만 보여 준다 (지어낸 내용 넣지 않기)
+  cloud: {
+    placeholder: true,
+    title: 'Linux · Docker · AWS 웹서버 운영',
+    tool: 'Linux · Docker · AWS · 진행 중',
+    status: '진행 중',
+    detail: '',
+    console: 'cloud-lab',
+    viewBox: [0, 0, 1000, 540],
+    summary: '리눅스 서버 위에 컨테이너 기반 웹 서비스를 올리고, 클라우드 환경에서 운영하는 프로젝트를 진행하고 있습니다.',
+    facts: [['상태', '진행 중'], ['사용 기술', 'Linux · Docker · AWS']],
+  },
 };

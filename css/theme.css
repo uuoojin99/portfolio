@@ -1,0 +1,118 @@
+/* 라이트 모드 + 테마 전환 버튼 (세 페이지 · 모달 공용)
+   다크 디자인은 기존 CSS 그대로 두고, html[data-theme=light]일 때만 색을 덮어쓴다.
+   반드시 다른 CSS보다 뒤에 불러온다. */
+
+/* ── 전환 버튼 (다크·라이트 공통) ── */
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tg{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:4px;border:1px solid var(--line);background:var(--sf);color:var(--mut);cursor:pointer;transition:border-color .2s,color .2s}
+.tg:hover{border-color:var(--pri);color:var(--pri)}
+.tg:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
+.tg svg{width:20px;height:20px}
+/* 좁은 화면: 버튼은 로고 오른쪽, 메뉴는 기존처럼 아랫줄 */
+@media(max-width:600px){.hr{display:contents}.hd .tg{order:1}.hd .nav{order:2;flex-basis:100%}}
+.tg .sun{display:none}
+:root[data-theme=light] .tg .sun{display:block}
+:root[data-theme=light] .tg .moon{display:none}
+/* 전환할 때만 잠깐 부드럽게 */
+.theme-anim,.theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:background-color .35s,border-color .35s,color .35s,fill .35s,stroke .35s!important}
+
+/* ── 라이트 토큰 (그래파이트 모노 + 시안 포인트: 밝은 회색 바탕 · 진한 무채색 버튼 · 시안은 꼭 필요한 곳만) ── */
+:root[data-theme=light]{color-scheme:light;--bg:#F7F7F8;--bg2:#EFEFF1;--sf:#FFFFFF;--line:#CFD2D8;--ink:#18191C;--ink2:#2E3036;--mut:#62666E;--dim:#7A7E86;--pri:#0E7C93;--ok:#047857;--warn:#B45309;--bad:#DC2626;--con:#F1F2F4;--btn:#18191C;--btn-ink:#FFFFFF}
+
+/* ── index.html ── */
+:root[data-theme=light] .hd{background:rgba(247,247,248,.82)}
+:root[data-theme=light] .btn.pri:hover{box-shadow:0 8px 24px -10px rgba(20,21,24,.45)}
+:root[data-theme=light] .rip{background:rgba(14,124,147,.25)}
+:root[data-theme=light] .btn.pri .rip{background:rgba(255,255,255,.45)}
+:root[data-theme=light] .hero{background:radial-gradient(900px 500px at 85% 10%,rgba(20,21,24,.025),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
+:root[data-theme=light] .hero::before,:root[data-theme=light] .ph::before{opacity:.4}
+:root[data-theme=light] .pm-stage::before{opacity:.3}
+:root[data-theme=light] .st{border-color:rgba(4,120,87,.35);background:rgba(4,120,87,.07)}
+:root[data-theme=light] .note{color:var(--dim)}
+:root[data-theme=light] .panel{background:linear-gradient(180deg,#FFFFFF,#FAFAFB);box-shadow:0 30px 70px -36px rgba(20,21,24,.35),0 0 0 1px rgba(14,124,147,.05) inset}
+:root[data-theme=light] .dots i,:root[data-theme=light] .pm-hd .dots i{background:#D4D6DA}
+:root[data-theme=light] .topo .nd rect{fill:#FFFFFF;stroke:#C2C5CB}
+:root[data-theme=light] .topo .nd:hover rect{stroke:var(--pri);fill:#EEF5F7}
+:root[data-theme=light] .topo .lk{stroke:#C2C5CB}
+:root[data-theme=light] .term,:root[data-theme=light] pre.cli{background:var(--con);color:var(--ink2)}
+:root[data-theme=light] .tr{background:var(--sf)}
+:root[data-theme=light] .pts .tbd span{color:var(--dim)}
+:root[data-theme=light] .card:hover,:root[data-theme=light] .pn a:hover{border-color:rgba(14,124,147,.5);box-shadow:0 20px 50px -26px rgba(14,124,147,.4)}
+:root[data-theme=light] .bdg.ok{background:rgba(4,120,87,.1)}
+:root[data-theme=light] .bdg.wip{background:rgba(180,83,9,.1)}
+:root[data-theme=light] .placeholder{background:rgba(180,83,9,.05)}
+:root[data-theme=light] .grp{background:var(--sf)}
+:root[data-theme=light] .chip{background:var(--bg)}
+:root[data-theme=light] .ct{background:linear-gradient(135deg,#EEEFF1,var(--bg) 60%)}
+:root[data-theme=light] .ct::after{border-color:rgba(20,21,24,.08);box-shadow:0 0 0 60px rgba(20,21,24,.02),0 0 0 120px rgba(20,21,24,.012)}
+:root[data-theme=light] .lnk{background:var(--sf)}
+:root[data-theme=light] .toast{box-shadow:0 18px 40px -16px rgba(20,21,24,.3)}
+
+/* ── 상세 페이지 (css/project.css) ── */
+:root[data-theme=light] code{background:rgba(14,124,147,.08)}
+:root[data-theme=light] .ph{background:radial-gradient(800px 420px at 85% 0%,rgba(20,21,24,.025),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
+:root[data-theme=light] .ph .sum,:root[data-theme=light] .sec p,:root[data-theme=light] .flow p{color:var(--ink2)}
+:root[data-theme=light] .meta li,:root[data-theme=light] .kv li,:root[data-theme=light] details.more,:root[data-theme=light] .file{background:var(--sf)}
+:root[data-theme=light] th{background:#F1F2F4}
+:root[data-theme=light] tbody tr:hover td{background:rgba(14,124,147,.05)}
+:root[data-theme=light] .fig{border-color:var(--line)}
+:root[data-theme=light] .cfg>details[open]{border-color:rgba(14,124,147,.45)}
+:root[data-theme=light] .cfg summary .k{border-color:rgba(14,124,147,.35)}
+:root[data-theme=light] .case h3 i{border-color:rgba(180,83,9,.35)}
+:root[data-theme=light] .checks li::before{background:rgba(4,120,87,.12)}
+:root[data-theme=light] .todo{border-color:rgba(180,83,9,.6)}
+:root[data-theme=light] .file{border-color:rgba(180,83,9,.45)}
+
+/* ── 프로젝트 모달 (css/modal.css) ── */
+:root[data-theme=light] .pm-bg{background:rgba(20,21,24,.45)}
+:root[data-theme=light] .pm-box{background:linear-gradient(180deg,#FFFFFF,#F7F7F8);box-shadow:0 40px 120px -30px rgba(20,21,24,.45),0 0 0 1px rgba(14,124,147,.06) inset}
+:root[data-theme=light] .pm-bar{background:#F3F4F5}
+:root[data-theme=light] .pm-bar .lb,:root[data-theme=light] .pm-hint,:root[data-theme=light] .pm-sec h4{color:var(--dim)}
+:root[data-theme=light] .pm-chip[aria-pressed=true]{background:rgba(14,124,147,.1)}
+:root[data-theme=light] .pm-stage{background:radial-gradient(700px 400px at 60% 30%,rgba(20,21,24,.02),transparent 60%)}
+
+:root[data-theme=light] .pm-zoom button{background:rgba(255,255,255,.92)}
+:root[data-theme=light] .z rect{fill:rgba(232,233,236,.45);stroke:#D6D8DC}
+:root[data-theme=light] .z.dash rect{fill:none}
+:root[data-theme=light] .z.sub rect{fill:rgba(180,83,9,.04);stroke:rgba(180,83,9,.4)}
+:root[data-theme=light] .z text,:root[data-theme=light] .nd .ty{fill:var(--dim)}
+:root[data-theme=light] .lk{stroke:#B3B7BE}
+:root[data-theme=light] .lk.trunk{stroke:#C2C5CB}
+:root[data-theme=light] .lk.wan{stroke:#B07A86}
+:root[data-theme=light] .lk.ether{stroke:#9298A3}
+:root[data-theme=light] .lk.vpn{stroke:var(--warn)}
+:root[data-theme=light] .lk.repl,:root[data-theme=light] .lk.good{stroke:var(--ok)}
+:root[data-theme=light] .lk.hl{stroke:var(--pri)}
+:root[data-theme=light] .ll{fill:var(--mut)}
+:root[data-theme=light] .nd .bx{fill:#FFFFFF;stroke:#B3B7BE}
+:root[data-theme=light] .nd:hover .bx,:root[data-theme=light] .nd:focus-visible .bx{stroke:var(--pri);fill:#EEF5F7}
+:root[data-theme=light] .nd.sel .bx{stroke:var(--pri);fill:rgba(14,124,147,.12)}
+:root[data-theme=light] .nd.down .bx{stroke:var(--bad);fill:rgba(220,38,38,.08)}
+:root[data-theme=light] .nd.down .led,:root[data-theme=light] .pk.x{fill:var(--bad)}
+:root[data-theme=light] .pk.x{filter:drop-shadow(0 0 4px var(--bad))}
+:root[data-theme=light] .nd.warn .bx{stroke:var(--warn);fill:rgba(180,83,9,.08)}
+:root[data-theme=light] .nd.ok .bx{stroke:var(--ok);fill:rgba(4,120,87,.08)}
+:root[data-theme=light] .lk.bad{stroke:var(--bad)}
+:root[data-theme=light] .boom{stroke:var(--bad)}
+:root[data-theme=light] .boom-t{fill:var(--bad)}
+:root[data-theme=light] .pm-panel{background:rgba(255,255,255,.75)}
+:root[data-theme=light] .pm-kind{border-color:rgba(14,124,147,.35)}
+:root[data-theme=light] .pm-role,:root[data-theme=light] .pm-ts,:root[data-theme=light] .pm-tip,:root[data-theme=light] .pm-steps li.done,:root[data-theme=light] .pm-ips li{color:var(--ink2)}
+:root[data-theme=light] .pm-pbody details{background:var(--con)}
+:root[data-theme=light] .pm-pbody pre{color:var(--ink2)}
+:root[data-theme=light] .pm-note{border-color:rgba(180,83,9,.55)}
+:root[data-theme=light] .pm-legend i{border-top-color:#B3B7BE}
+:root[data-theme=light] .pm-legend .t i{border-top-color:#C2C5CB}
+:root[data-theme=light] .pm-legend .w i{border-top-color:#B07A86}
+:root[data-theme=light] .pm-legend .v i{border-top-color:var(--warn)}
+:root[data-theme=light] .pm-legend .e i{border-top-color:#9298A3}
+:root[data-theme=light] .pm-legend .r i{border-top-color:var(--ok)}
+:root[data-theme=light] .pm-tip{background:rgba(14,124,147,.07);border-color:rgba(14,124,147,.25)}
+:root[data-theme=light] .pm-steps li.now{background:rgba(14,124,147,.06)}
+:root[data-theme=light] .pm-steps li.done::before{border-color:rgba(4,120,87,.5)}
+:root[data-theme=light] .pm-con{background:var(--con);color:var(--ink2)}
+:root[data-theme=light] .pm-con .r{color:var(--bad)}
+@media (max-width:900px){
+  :root[data-theme=light] .pm-panel{background:#FFFFFF;box-shadow:0 -20px 60px -24px rgba(20,21,24,.35)}
+  :root[data-theme=light] .pm-grab::before{background:#D4D6DA}
+}

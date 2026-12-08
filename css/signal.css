@@ -1,0 +1,21 @@
+/* 배경 그리드 위로 흐르는 신호 (js/signal.js가 빛줄기를 만든다)
+   기존 그리드(.hero::before, .ph::before)와 같은 위치·마스크를 써서 선 위로만 지나가게 한다. */
+.sig{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+/* 히어로: 그리드 마스크에서 왼쪽 소개 글 사각형만 빼서 투명하게
+   (--tx, --ty, --tw, --th는 js/signal.js가 글자가 실제로 있는 줄 영역으로 계산) */
+.hero>.sig{-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 15%,transparent 75%),linear-gradient(#000,#000);mask-image:radial-gradient(ellipse at 70% 30%,#000 15%,transparent 75%),linear-gradient(#000,#000);-webkit-mask-size:100% 100%,var(--tw,0px) var(--th,0px);mask-size:100% 100%,var(--tw,0px) var(--th,0px);-webkit-mask-position:0 0,var(--tx,0px) var(--ty,0px);mask-position:0 0,var(--tx,0px) var(--ty,0px);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:source-out;mask-composite:subtract}
+.ph>.sig{-webkit-mask-image:radial-gradient(ellipse at 80% 20%,#000 15%,transparent 70%);mask-image:radial-gradient(ellipse at 80% 20%,#000 15%,transparent 70%)}
+.sig i{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+/* 머리: 짧고 밝은 신호 */
+.sig .bx,.sig .by{filter:drop-shadow(0 0 3px var(--pri))}
+.sig .bx{width:170px;height:1px;background:linear-gradient(90deg,transparent,var(--pri))}
+.sig .by{width:1px;height:170px;background:linear-gradient(180deg,transparent,var(--pri))}
+/* 꼬리: 지나간 회선이 잠깐 밝아졌다 서서히 사라짐 */
+.sig .tx{height:1px;background:linear-gradient(90deg,transparent,var(--pri))}
+.sig .ty{width:1px;background:linear-gradient(180deg,transparent,var(--pri))}
+/* 라이트: 밝은 바탕에서 같은 정도로 보이도록 머리를 조금 굵게 */
+:root[data-theme=light] .sig .bx{height:2px}
+:root[data-theme=light] .sig .by{width:2px}
+:root[data-theme=light] .sig .tx{height:1.5px}
+:root[data-theme=light] .sig .ty{width:1.5px}
+@media (max-width:760px),(prefers-reduced-motion:reduce){.sig{display:none}}

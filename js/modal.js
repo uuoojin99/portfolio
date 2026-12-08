@@ -29,7 +29,7 @@
         <div class="pm-stage" id="pmStage">
           <svg class="pm-svg" id="pmSvg" role="group" aria-label="토폴로지. 장비를 선택하면 설명이 표시됩니다."></svg>
           <div class="pm-zoom"><button type="button" data-zoom="1" aria-label="확대">+</button><button type="button" data-zoom="-1" aria-label="축소">−</button><button type="button" data-zoom="0" aria-label="전체 보기">⤢</button></div>
-          <p class="pm-hint" id="pmHint" aria-hidden="true">장비를 누르면 설명 · 드래그로 이동</p>
+          <p class="pm-hint" id="pmHint" aria-hidden="true">장비를 누르면 설명 · 확대하면 드래그로 이동</p>
         </div>
         <aside class="pm-panel" id="pmPanel" aria-live="polite">
           <button class="pm-grab" type="button" id="pmGrab" aria-expanded="false"><span id="pmGrabT"></span><small>탭해서 열기</small></button>
@@ -80,7 +80,7 @@
     svg.innerHTML = ''; nodeEl = {}; linkEl = {}; labelEl = {};
     vb = homeVB(); setVB();
     const gz = el('g', {}, svg);
-    P.zones.forEach((z) => { const g = el('g', { class: 'z' + (z.dashed ? ' dash' : '') + (z.sub ? ' sub' : '') }, gz); el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 14 }, g); el('text', { x: z.x + 14, y: z.y + 20 }, g).textContent = z.label; });
+    P.zones.forEach((z) => { const g = el('g', { class: 'z' + (z.dashed ? ' dash' : '') + (z.sub ? ' sub' : '') }, gz); el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 4 }, g); el('text', { x: z.x + 14, y: z.y + 20 }, g).textContent = z.label; });
     const gl = el('g', {}, svg);
     P.links.forEach(([a, b, kind = '', label]) => {
       const A = byId(a), B = byId(b);
@@ -106,7 +106,7 @@
       const g = el('g', { class: 'nd', tabindex: 0, role: 'button', 'aria-label': `${n.label}, ${n.role}`, 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, gn);
       g.style.animationDelay = (i * 18) + 'ms';
       el('rect', { class: 'hit', x: -Math.max(w, 44) / 2 - 4, y: -Math.max(h, 44) / 2, width: Math.max(w, 44) + 8, height: Math.max(h, 44) }, g);
-      el('rect', { class: 'bx', x: -w / 2, y: -h / 2, width: w, height: h, rx: n.type === 'cloud' ? h / 2 : n.type === 'pc' ? 6 : 8 }, g);
+      el('rect', { class: 'bx', x: -w / 2, y: -h / 2, width: w, height: h, rx: 3 }, g);
       el('circle', { class: 'led', cx: -w / 2 + 10, cy: 0, r: 3.2 }, g);
       const t = el('text', { class: 'tx', x: 5, y: 4, 'text-anchor': 'middle' }, g); t.textContent = n.label;
       if ((n.type === 'l3' || n.type === 'router' || n.type === 'dc') && n.label !== KIND[n.type]) { const ty = el('text', { class: 'ty', x: 0, y: h / 2 + 12, 'text-anchor': 'middle' }, g); ty.textContent = KIND[n.type]; }
@@ -117,16 +117,14 @@
   }
 
   // ---------- 확대 · 이동 ----------
-  const setVB = () => svg.setAttribute('viewBox', vb.join(' '));
-  // 모바일: 글자가 읽히는 크기로 왼쪽(본사)부터 보여 주고, 드래그로 이동
-  const homeVB = () => {
-    if (!mobile()) return [...P.viewBox];
-    const r = $('pmStage').getBoundingClientRect(), w = 480, h = w * Math.max(0.6, (r.height - 64) / Math.max(r.width, 1));
-    return [0, 10, w, h];
-  };
-  const centerOn = (n) => { if (!mobile()) return; vb = [n.x - vb[2] / 2, n.y - vb[3] * 0.22, vb[2], vb[3]]; setVB(); };
+  // 처음에는 전체가 보이는 최소 축소 상태. 이보다 더 줄일 수 없고, 이 상태에서는 드래그로 움직이지 않는다(확대했을 때만 이동)
+  const zoomed = () => vb && vb[2] < P.viewBox[2] - 0.5;
+  const setVB = () => { svg.setAttribute('viewBox', vb.join(' ')); svg.classList.toggle('zoomed', zoomed()); };
+  const homeVB = () => [...P.viewBox];
+  const centerOn = (n) => { if (!mobile() || !zoomed()) return; vb = [n.x - vb[2] / 2, n.y - vb[3] * 0.22, vb[2], vb[3]]; setVB(); };
   const zoom = (f, cx, cy) => {
-    const [x, y, w, h] = vb, nw = Math.min(Math.max(w * f, P.viewBox[2] * 0.3), P.viewBox[2] * 1.2), nh = nw * (h / w);
+    const [x, y, w, h] = vb, nw = Math.min(Math.max(w * f, P.viewBox[2] * 0.3), P.viewBox[2]), nh = nw * (h / w);
+    if (nw >= P.viewBox[2]) { vb = homeVB(); setVB(); return; }
     cx = cx ?? x + w / 2; cy = cy ?? y + h / 2;
     vb = [cx - (cx - x) * (nw / w), cy - (cy - y) * (nh / h), nw, nh]; setVB();
   };
@@ -141,6 +139,7 @@
   svg.addEventListener('pointermove', (e) => {
     if (!drag) return; pts.set(e.pointerId, e);
     if (drag.pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); zoom(drag.pinch / d); drag.pinch = d; return; }
+    if (!zoomed()) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
     if (!drag.moved) { drag.moved = true; svg.setPointerCapture(drag.id); svg.classList.add('drag'); }
@@ -264,7 +263,7 @@
     setGrab('▶ ' + scen.label);
     if (scen.kind === 'packet') {
       body.innerHTML = `<h3>▶ ${esc(scen.label)}</h3><p class="pm-role">발표 자료의 설정과 검증 출력을 바탕으로 패킷 경로를 보여 줍니다.</p>
-        <div class="pm-sec"><h4>경로</h4>${scen.runs.map((r) => `<p class="pm-role" style="margin-top:4px">${r.path.map((p) => esc(byId(p).label)).join(' → ')} <b style="color:${r.result === 'ok' ? 'var(--ok)' : '#F87171'}">${r.result === 'ok' ? '✓ 도달' : '✕ 차단'}</b></p>`).join('')}</div>
+        <div class="pm-sec"><h4>경로</h4>${scen.runs.map((r) => `<p class="pm-role" style="margin-top:4px">${r.path.map((p) => esc(byId(p).label)).join(' → ')} <b style="color:${r.result === 'ok' ? 'var(--ok)' : 'var(--bad,#F87171)'}">${r.result === 'ok' ? '✓ 도달' : '✕ 차단'}</b></p>`).join('')}</div>
         <div class="pm-act"><button class="pm-btn pri" type="button" data-replay>다시 재생</button><button class="pm-btn" type="button" data-summary>요약</button></div>`;
       body.querySelector('[data-replay]').addEventListener('click', () => startScenario(id));
       openSheet();
@@ -336,17 +335,39 @@
     }
   }
 
+  // ---------- 자리 표시 (진행 중 프로젝트) ----------
+  function buildPlaceholder() {
+    svg.innerHTML = ''; nodeEl = {}; linkEl = {}; labelEl = {};
+    vb = [...P.viewBox]; setVB();
+    const boxes = [[500, 110], [250, 270], [750, 270], [500, 430]];
+    const g = el('g', { class: 'pm-ph' }, svg);
+    [[0, 1], [0, 2], [1, 3], [2, 3]].forEach(([a, b]) => el('path', { d: `M${boxes[a][0]} ${boxes[a][1]} L${boxes[b][0]} ${boxes[b][1]}` }, g));
+    boxes.forEach(([x, y]) => { el('rect', { x: x - 110, y: y - 28, width: 220, height: 56, rx: 3 }, g); el('text', { x, y: y + 8, 'text-anchor': 'middle' }, g).textContent = '추가 예정'; });
+    el('text', { x: 500, y: 520, 'text-anchor': 'middle', class: 'pm-ph-cap' }, g).textContent = '토폴로지는 프로젝트를 진행하며 추가할 예정입니다';
+    el('g', { id: 'pmFx' }, svg);
+    bar.innerHTML = '<span class="lb">시나리오 · 필터</span><span class="pm-chip pm-wip" aria-disabled="true">추가 예정</span>';
+    setGrab('프로젝트 요약');
+    body.innerHTML = `
+      <h3>${esc(P.title)}</h3>
+      <p class="pm-role">${esc(P.summary)}</p>
+      <ul class="pm-facts">${P.facts.map(([k, v]) => `<li>${esc(k)}<b>${esc(v)}</b></li>`).join('')}</ul>
+      <div class="pm-sec"><p class="pm-note">세부 구성 · 장비 설명 · 시나리오는 프로젝트를 진행하며 추가할 예정입니다.</p></div>`;
+  }
+
   // ---------- 열기 · 닫기 · 전환 ----------
   function open(id, opener) {
     if (!DATA[id]) return;
     lastFocus = opener || document.activeElement;
     cur = id; P = DATA[id]; scen = null; filt = null; runId++;
     $('pmTitle').textContent = P.title; $('pmTool').textContent = P.tool;
-    $('pmDetail').href = P.detail;
-    $('pmBoot').innerHTML = `Connecting to ${esc(P.console)} … <em>● link up</em>`;
+    $('pmDetail').href = P.detail || '#';
+    $('pmDetail').style.display = P.detail ? '' : 'none';
+    $('pmHint').style.display = P.placeholder ? 'none' : '';
+    $('pmBoot').innerHTML = P.placeholder ? `${esc(P.console)} … <em class="w">● 진행 중</em>` : `Connecting to ${esc(P.console)} … <em>● link up</em>`;
     if (root.hidden) { root.hidden = false; root.classList.remove('closing'); document.documentElement.style.overflow = 'hidden'; }
-    build(); buildBar(); showSummary(); closeSheet();
-    lines = [`# ${P.console} 콘솔 · 장비를 누르면 발표 자료의 출력이 표시됩니다`]; draw();
+    if (P.placeholder) buildPlaceholder(); else { build(); buildBar(); showSummary(); }
+    closeSheet();
+    lines = [P.placeholder ? `# ${P.console} · 진행 중 · 콘솔 출력은 추가 예정입니다` : `# ${P.console} 콘솔 · 장비를 누르면 발표 자료의 출력이 표시됩니다`]; draw();
     history.replaceState(null, '', '#project-' + id);
     setTimeout(() => root.querySelector('.pm-ic').focus(), 30);
   }
