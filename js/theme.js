@@ -3,7 +3,6 @@
 (() => {
   const root = document.documentElement;
   const KEY = 'theme';
-  const osLight = matchMedia('(prefers-color-scheme: light)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stored = () => { try { const t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : null; } catch (_) { return null; } };
   const current = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
@@ -26,7 +25,7 @@
     sync();
   };
 
-  if (!root.dataset.theme) root.dataset.theme = stored() || (osLight.matches ? 'light' : 'dark');
+  if (!root.dataset.theme) root.dataset.theme = stored() || 'dark'; // 첫 방문은 다크 모드
   sync();
 
   if (tg) tg.addEventListener('click', () => {
@@ -35,8 +34,6 @@
     apply(next, true);
   });
 
-  // 직접 고른 적이 없으면 OS 설정 변경을 따라감
-  osLight.addEventListener('change', (e) => { if (!stored()) apply(e.matches ? 'light' : 'dark', true); });
   // 다른 탭에서 바꾼 테마도 반영
   addEventListener('storage', (e) => { if (e.key === KEY && (e.newValue === 'light' || e.newValue === 'dark')) apply(e.newValue, true); });
 })();
