@@ -1,0 +1,8 @@
+/* 네트워크 별자리 배경 (2026-12-16 선택, index.html 전용)
+   페이지 전체 뒤에 고정된 캔버스: 노드(점)가 천천히 떠다니고 가까운 노드끼리 링크(선)로 이어진다.
+   그리는 것은 js/constellation.js. 색은 --pri, --ink에서 읽어 와서 라이트 모드도 자동으로 맞는다.
+   히어로는 자체 그리드·신호가 있어 그대로 가리고, 기술(.sk)·연락(.ct) 배경만 반투명으로 바꿔 별자리가 비치게 한다. */
+.cst{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;display:block}
+body .sk{background:color-mix(in srgb,var(--bg2) 60%,transparent)}
+body .ct{background:linear-gradient(135deg,rgba(29,33,38,.75),rgba(22,24,28,.35) 60%)}
+:root[data-theme=light] body .ct{background:linear-gradient(135deg,rgba(238,239,241,.8),rgba(247,247,248,.35) 60%)}

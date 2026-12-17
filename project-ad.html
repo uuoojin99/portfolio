@@ -44,7 +44,8 @@
       <li>OS <b>Windows Server 2022</b></li>
       <li>도메인 <b>ad.abc999.com</b></li>
       <li>규모 <b>본사 약 100명 · 지사 약 50명</b></li>
-      <li><span class="todo">수행 기간 · 개인/팀 여부 추가 예정</span></li>
+      <li>수행 <b>2026년 10월</b></li>
+      <li>형태 <b>개인 프로젝트</b></li>
     </ul>
     <div class="tags">
       <span class="tag">Active Directory</span><span class="tag">DNS · DHCP</span><span class="tag">GPO</span><span class="tag">AGDLP</span><span class="tag">FSRM</span><span class="tag">IIS · HTTPS</span><span class="tag">DC 이중화</span><span class="tag">백업 · 복구</span><span class="tag">LAPS</span><span class="tag">PowerShell</span>
@@ -163,7 +164,12 @@
         <div class="box rv"><h4><i>SERVER</i>서버: 위치-역할-번호</h4><p>예) 본사 DC → <code>HQ-DC-01</code></p></div>
         <div class="box rv"><h4><i>GROUP</i>그룹: 종류_위치_소속_세부내용</h4><p>예) 영업팀 폴더 수정 권한 → <code>DL_FS_SALES_MODIFY</code></p></div>
       </div>
-      <div class="placeholder rv" style="margin-top:16px"><p>추가 예정: 도메인 · OU 구조 캡처 (발표 자료 03장 이미지)</p></div>
+      <h3 class="rv">도메인 · OU 구조</h3>
+      <figure class="rv">
+        <div class="fig"><img src="images/ad-ou-structure.jpg" alt="Active Directory 도메인 및 트러스트 화면에 ad.abc999.com과 자식 도메인 second.ad.abc999.com이 보이고, OU 트리는 본사 아래 그룹(관리권한그룹, 리소스권한그룹, 부서그룹, 업무역할그룹), 사용자(IT관리팀, 개발팀, 경영지원팀, 영업팀, 인사팀), 서버, 서비스계정, 컴퓨터로 나뉜다. 리소스권한그룹에는 DL_FS_SALES_READ 등 도메인 로컬 보안 그룹, 부서그룹에는 GG_HQ_SALES 등 글로벌 보안 그룹이 있다." loading="lazy" width="1600" height="705"></div>
+        <figcaption>발표 자료 03장 캡처: 도메인, OU 구조, 그룹 명명 예시</figcaption>
+      </figure>
+      <a class="fig-link" href="images/ad-ou-structure.jpg" target="_blank" rel="noopener">원본 크기로 보기 ↗</a>
     </section>
 
     <!-- 04 기능 구현 -->
@@ -173,7 +179,13 @@
       <div class="cfg">
         <details class="rv">
           <summary><span class="k">DNS</span><span><b>DNS · DHCP</b><small>도메인 DNS와 DHCP 구성 (본사 DHCP 범위 192.168.123.101~200)</small></span></summary>
-          <div class="body"><div class="placeholder"><p>추가 예정: DNS · DHCP 설정 캡처</p></div></div>
+          <div class="body">
+            <figure>
+              <div class="fig"><img src="images/ad-dns-dhcp.jpg" alt="DNS 관리자의 ad.abc999.com 정방향 조회 영역에 hq-dc-01, HQ-CORE-01, HQ-FILE-01, HQ-REMOTE-01, HQ-WEB-01, mail, portal 호스트 레코드가 있고, DHCP 콘솔에 주소 풀 192.168.123.101~192.168.123.200, 장애 조치 상태는 정상, 파트너 서버 hq-core-01.ad.abc999.com, 모드 상시 대기로 표시된다." loading="lazy" width="1600" height="705"></div>
+              <figcaption>발표 자료 04장 캡처: DNS 관리자와 DHCP 범위 · 장애 조치 상태</figcaption>
+            </figure>
+            <a class="fig-link" href="images/ad-dns-dhcp.jpg" target="_blank" rel="noopener">원본 크기로 보기 ↗</a>
+          </div>
         </details>
         <details class="rv">
           <summary><span class="k">FILE</span><span><b>파일 서버: AGDLP · 공유 폴더</b><small>부서별 공유폴더 권한 분리</small></span></summary>
@@ -194,7 +206,11 @@
               <div class="box"><h4>FSRM</h4><ul><li>디스크 할당량 분석 및 제한</li><li>유형별 파일 차단</li><li>파일서버 저장소 보고서</li></ul></div>
               <div class="box"><h4>RAID 10</h4><ul><li>Windows Storage Pool: 여러 물리 디스크를 하나의 저장소 풀로 통합</li><li>RAID 10: 미러 + 스트라이프로 디스크 장애 대응 능력과 데이터 처리 성능 확보</li></ul></div>
             </div>
-            <p style="color:var(--mut);font-size:15px;margin:12px 0 0">폴더 리디렉션도 구성했습니다.</p>
+            <p style="color:var(--mut);font-size:15px;margin:12px 0 16px">폴더 리디렉션도 구성했습니다.</p>
+            <figure class="vfig">
+              <div class="vid"><video controls muted playsinline preload="none" poster="media/ad-01-folder-redirection.jpg" width="1600" height="790" aria-label="폴더 리디렉션 영상 (소리 없음)"><source src="media/ad-01-folder-redirection.mp4" type="video/mp4"></video></div>
+              <figcaption><b>폴더 리디렉션</b> · 시연 녹화 · 42초 · 소리 없음</figcaption>
+            </figure>
           </div>
         </details>
         <details class="rv">
@@ -205,6 +221,10 @@
               <li>LDAP 연동 플러그인: 내부망 AD 계정 연동 가능, 보안 그룹별 역할 부여 가능</li>
               <li>윈도우 계정 웹서버 연동</li>
             </ul>
+            <figure class="vfig">
+              <div class="vid"><video controls muted playsinline preload="none" poster="media/ad-02-web-ad-account.jpg" width="1600" height="790" aria-label="웹서버 · AD 계정 연동 영상 (소리 없음)"><source src="media/ad-02-web-ad-account.mp4" type="video/mp4"></video></div>
+              <figcaption><b>웹서버 · AD 계정 연동</b> · 시연 녹화 · 42초 · 소리 없음</figcaption>
+            </figure>
           </div>
         </details>
         <details class="rv">
@@ -265,6 +285,16 @@
         <div class="box rv"><h4><i>PS1</i>모니터링</h4><p>서버별 상태를 매일 자동으로 요약 보고서로 생성</p></div>
         <div class="box rv"><h4><i>PS1</i>일일 운영 점검</h4><p>스크립트 실행 시 점검 상태를 확인하고, 완료 후 일자별 보고서 생성</p></div>
         <div class="box rv"><h4><i>PS1</i>사용자 생성</h4><p><code>Users.csv</code>로 사용자를 생성하고 그룹 지정, 그룹별 공유 폴더 권한과 정책 적용</p></div>
+      </div>
+      <div class="vids rv" style="margin-top:16px">
+        <figure class="vfig">
+          <div class="vid"><video controls muted playsinline preload="none" poster="media/ad-03-daily-report.jpg" width="1600" height="794" aria-label="일일점검 보고서 자동화 영상 (소리 없음)"><source src="media/ad-03-daily-report.mp4" type="video/mp4"></video></div>
+          <figcaption><b>일일점검 보고서 자동화</b> · 시연 녹화 · 19초 · 소리 없음</figcaption>
+        </figure>
+        <figure class="vfig">
+          <div class="vid"><video controls muted playsinline preload="none" poster="media/ad-04-user-group-gpo.jpg" width="1600" height="794" aria-label="계정 생성 · 그룹 권한 분류 · GPO 상속 영상 (소리 없음)"><source src="media/ad-04-user-group-gpo.mp4" type="video/mp4"></video></div>
+          <figcaption><b>계정 생성 · 그룹 권한 분류 · GPO 상속</b> · 시연 녹화 · 48초 · 소리 없음</figcaption>
+        </figure>
       </div>
       <div class="placeholder rv" style="margin-top:16px"><p>추가 예정: PowerShell 스크립트 핵심 부분 (코드 블록으로 넣을 자리)</p></div>
     </section>
@@ -341,9 +371,9 @@
       <header class="rv"><span class="no">10</span><h2>첨부 자료</h2></header>
       <p class="lead rv">파일을 받으면 이 자리에 연결합니다.</p>
       <div class="files rv">
-        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg><div><b>검증 동영상</b><small>추가 예정</small></div></div>
+        <a class="file ok" href="#build"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg><div><b>검증 동영상</b><small>영상 4개 · 04 기능 구현, 06 자동화에서 보기</small></div></a>
         <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12l-2 2 2 2M15 12l2 2-2 2"/></svg><div><b>PowerShell 스크립트</b><small>추가 예정</small></div></div>
-        <div class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg><div><b>발표 자료 PDF</b><small>추가 예정</small></div></div>
+        <a class="file ok" href="downloads/ad-presentation.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg><div><b>발표 자료 PDF</b><small>28쪽 · 2.0MB 열기</small></div></a>
       </div>
     </section>
   </main>

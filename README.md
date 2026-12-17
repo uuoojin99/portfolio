@@ -16,7 +16,9 @@
 | `js/topology-data.js` | 프로젝트 모달의 장비 · 연결 · 시나리오 데이터 |
 | `js/modal.js`, `css/modal.css` | 프로젝트 모달 (인터랙티브 토폴로지) |
 | `js/project.js`, `css/project.css` | 상세 페이지 공용 스크립트 · 스타일 |
-| `images/` | 토폴로지 이미지 |
+| `images/` | 토폴로지 · 발표 자료 캡처 이미지 |
+| `media/` | 검증 영상 (웹용 압축본)과 미리보기 이미지 |
+| `downloads/` | 다운로드 파일 (.pkt, 발표 자료 PDF) |
 
 ## 내용 수정 위치
 

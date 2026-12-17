@@ -37,7 +37,7 @@
 :root[data-theme=light] .term,:root[data-theme=light] pre.cli{background:var(--con);color:var(--ink2)}
 :root[data-theme=light] .tr{background:var(--sf)}
 :root[data-theme=light] .pts .tbd span{color:var(--dim)}
-:root[data-theme=light] .card:hover,:root[data-theme=light] .pn a:hover{border-color:rgba(14,124,147,.5);box-shadow:0 20px 50px -26px rgba(14,124,147,.4)}
+:root[data-theme=light] .mtp:hover,:root[data-theme=light] .card:hover,:root[data-theme=light] .pn a:hover{border-color:rgba(14,124,147,.5);box-shadow:0 20px 50px -26px rgba(14,124,147,.4)}
 :root[data-theme=light] .bdg.ok{background:rgba(4,120,87,.1)}
 :root[data-theme=light] .bdg.wip{background:rgba(180,83,9,.1)}
 :root[data-theme=light] .placeholder{background:rgba(180,83,9,.05)}
@@ -62,11 +62,20 @@
 :root[data-theme=light] .checks li::before{background:rgba(4,120,87,.12)}
 :root[data-theme=light] .todo{border-color:rgba(180,83,9,.6)}
 :root[data-theme=light] .file{border-color:rgba(180,83,9,.45)}
+:root[data-theme=light] a.file.ok{border-color:var(--line)}
+:root[data-theme=light] a.file.ok:hover,:root[data-theme=light] a.file.ok:focus-visible{border-color:var(--pri)}
 
 /* ── 프로젝트 모달 (css/modal.css) ── */
 :root[data-theme=light] .pm-bg{background:rgba(20,21,24,.45)}
 :root[data-theme=light] .pm-box{background:linear-gradient(180deg,#FFFFFF,#F7F7F8);box-shadow:0 40px 120px -30px rgba(20,21,24,.45),0 0 0 1px rgba(14,124,147,.06) inset}
 :root[data-theme=light] .pm-bar{background:#F3F4F5}
+:root[data-theme=light] .pm-tabs,:root[data-theme=light] .pm-dbar,:root[data-theme=light] .pm-thumbs{background:#F3F4F5}
+:root[data-theme=light] .pm-tabs button[aria-selected=true]{background:#FFFFFF}
+:root[data-theme=light] .pm-dsel select{color-scheme:light}
+:root[data-theme=light] .pm-dsel .lb,:root[data-theme=light] .pm-dhint{color:var(--dim)}
+:root[data-theme=light] .pm-slide img{filter:drop-shadow(0 14px 32px rgba(20,21,24,.22))}
+:root[data-theme=light] .pm-th{background:#FFFFFF}
+:root[data-theme=light] .pm-thumbs{scrollbar-color:#C9CCD2 transparent}
 :root[data-theme=light] .pm-bar .lb,:root[data-theme=light] .pm-hint,:root[data-theme=light] .pm-sec h4{color:var(--dim)}
 :root[data-theme=light] .pm-chip[aria-pressed=true]{background:rgba(14,124,147,.1)}
 :root[data-theme=light] .pm-stage{background:radial-gradient(700px 400px at 60% 30%,rgba(20,21,24,.02),transparent 60%)}

@@ -6,6 +6,11 @@ window.TOPOLOGY = {
     tool: 'Cisco Packet Tracer · 본사·지사 내부망 설정과 연결',
     status: '완료',
     detail: 'project-network.html',
+    // 발표 자료 열람 모달: PDF 각 쪽을 images/slides/pkt/01.webp ~ 29.webp(썸네일 01-t.webp)로 변환. 목차 제목은 슬라이드 제목 그대로
+    deck: {
+      dir: 'images/slides/pkt', pages: 29, pdf: 'downloads/pkt-presentation.pdf', size: '1.7MB',
+      chapters: [[1, '표지'], [2, '프로젝트 핵심목표'], [3, '프로젝트 타임라인'], [4, 'Topology'], [5, 'HQ IP · 네트워크 장비 설정'], [7, 'BRANCH IP · 네트워크 장비 설정'], [9, 'WAN 설정'], [10, 'VTP SERVER · VLAN'], [11, 'RSTP'], [12, 'DHCP/DNS'], [13, 'HSRP'], [14, 'Etherchannel'], [15, 'OSPF'], [16, 'NAT'], [17, 'BRANCH Network'], [18, 'Site-to-Site VPN (IPsec)'], [20, 'ACL'], [21, '보안 점검'], [27, '결론'], [28, '첨부 파일'], [29, 'THANK YOU']],
+    },
     console: 'HQ-LAB',
     viewBox: [0, 0, 1000, 540],
     summary: '본사와 지사로 나뉜 기업망을 효율성 · 가용성 · 보안성 세 가지 목표로 설계했습니다. 부서별 VLAN과 OSPF로 내부망을 나누고, HSRP · EtherChannel로 이중화하고, NAT · ACL · IPsec VPN과 KISA 보안 점검 15개 항목으로 보안을 갖췄습니다.',
@@ -113,6 +118,10 @@ window.TOPOLOGY = {
     tool: 'Windows Server 2022 · 중앙관리 | 자동화 | 보안 운영 체계',
     status: '완료',
     detail: 'project-ad.html',
+    deck: {
+      dir: 'images/slides/ad', pages: 28, pdf: 'downloads/ad-presentation.pdf', size: '2.0MB',
+      chapters: [[1, '표지'], [2, '목차'], [3, '프로젝트 개요'], [5, '프로젝트 구성 · Topology'], [6, 'IP 관리대장'], [7, 'AD 설계'], [8, '기능 구현 · DNS · DHCP'], [9, '기능 구현 · 파일서버'], [12, '기능 구현 · 웹서버'], [16, '기능 구현 · DC 이중화'], [17, '기능 구현 · 백업 및 복구'], [18, '보안 · KISA 보안 가이드'], [19, '보안 · GPO'], [21, '서버 관리 / 모니터링'], [23, 'Powershell 기반 업무 자동화'], [25, '트러블 슈팅'], [27, '최종 결론'], [28, '감사합니다']],
+    },
     console: 'ad.abc999.com',
     viewBox: [0, 0, 1000, 540],
     summary: 'IT 중소기업 ABC999(본사 약 100명, 지사 약 50명)를 가정하고, 워크그룹 환경의 문제를 Active Directory로 해결했습니다. 부모 · 자식 도메인, DC 이중화, 파일 · 웹 · 백업 서버, KISA 보안 점검 11개 항목, PowerShell 자동화까지 구성했습니다.',

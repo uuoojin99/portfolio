@@ -1,4 +1,5 @@
 // 프로젝트 모달: 분할형(토폴로지 + 설명 패널 + 콘솔), 노드 선택, 연결 하이라이트, 패킷 시나리오, 필터, 장애 재현
+// + 발표 자료 탭: 슬라이드 이미지 뷰어(목차 · 썸네일 · 키보드 · 스와이프), 머리글의 상세 페이지 버튼
 (() => {
   const DATA = window.TOPOLOGY;
   if (!DATA) return;
@@ -21,11 +22,16 @@
       <header class="pm-hd">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="pm-tt"><h2 id="pmTitle"></h2><p id="pmTool"></p></div>
+        <div class="pm-tabs" id="pmTabs" role="tablist" aria-label="보기 전환">
+          <button type="button" role="tab" id="pmTabTopo" data-tab="topo" aria-controls="pmTopoView" aria-selected="true">토폴로지</button>
+          <button type="button" role="tab" id="pmTabDeck" data-tab="deck" aria-controls="pmDeck" aria-selected="false">발표 자료<small id="pmDeckN"></small></button>
+        </div>
         <span class="pm-boot" id="pmBoot" aria-hidden="true"></span>
+        <a class="pm-btn pri pm-dtl" id="pmDetailTop" href="#">상세 페이지<span class="pm-dl-long">&nbsp;보기</span> <span aria-hidden="true">→</span></a>
         <button class="pm-ic" type="button" data-close aria-label="닫기">✕</button>
       </header>
       <div class="pm-bar" id="pmBar" role="toolbar" aria-label="시나리오와 필터"></div>
-      <div class="pm-main">
+      <div class="pm-main" id="pmTopoView" role="tabpanel" aria-labelledby="pmTabTopo">
         <div class="pm-stage" id="pmStage">
           <svg class="pm-svg" id="pmSvg" role="group" aria-label="토폴로지. 장비를 선택하면 설명이 표시됩니다."></svg>
           <div class="pm-zoom"><button type="button" data-zoom="1" aria-label="확대">+</button><button type="button" data-zoom="-1" aria-label="축소">−</button><button type="button" data-zoom="0" aria-label="전체 보기">⤢</button></div>
@@ -36,6 +42,28 @@
           <div class="pm-pbody" id="pmBody"></div>
         </aside>
       </div>
+      <section class="pm-deck" id="pmDeck" role="tabpanel" aria-labelledby="pmTabDeck" hidden>
+        <div class="pm-dbar">
+          <label class="pm-dsel"><span class="lb">목차</span><select id="pmChap" aria-label="발표 자료 목차로 이동"></select></label>
+          <span class="pm-dcount" id="pmCount" aria-live="polite"></span>
+          <a class="pm-btn pm-pdf" id="pmPdf" href="#" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF<span class="pm-dl-long">&nbsp;받기</span> <small id="pmPdfSize"></small></a>
+        </div>
+        <div class="pm-dstage" id="pmDStage">
+          <button class="pm-dnav prev" type="button" data-slide="-1" aria-label="이전 쪽">‹</button>
+          <figure class="pm-slide">
+            <img id="pmSlide" alt="" decoding="async">
+            <div class="pm-end" id="pmEnd" hidden>
+              <p class="k">발표 자료 끝</p>
+              <h3>전체 내용은 상세 페이지에서 볼 수 있습니다</h3>
+              <p>발표 자료의 내용을 단계별로 정리하고, 검증 영상과 첨부 자료까지 한 페이지에 모았습니다.</p>
+              <div class="pm-act"><a class="pm-btn pri" id="pmEndDetail" href="#">상세 페이지 보기 →</a><button class="pm-btn" type="button" data-tab="topo">토폴로지 체험</button><button class="pm-btn" type="button" data-slide-to="1">처음부터</button></div>
+            </div>
+          </figure>
+          <button class="pm-dnav next" type="button" data-slide="1" aria-label="다음 쪽">›</button>
+          <p class="pm-dhint" aria-hidden="true">← → 키 또는 좌우로 밀어서 넘기기</p>
+        </div>
+        <div class="pm-thumbs" id="pmThumbs" aria-label="쪽 목록"></div>
+      </section>
       <footer class="pm-ft">
         <div class="pm-con" id="pmCon" aria-hidden="true"></div>
         <div class="pm-nav">
@@ -48,7 +76,7 @@
   const $ = (id) => root.querySelector('#' + id);
   const svg = $('pmSvg'), body = $('pmBody'), panel = $('pmPanel'), con = $('pmCon'), bar = $('pmBar');
 
-  let cur = null, P = null, nodeEl = {}, linkEl = {}, labelEl = {}, selected = null, lastFocus = null, runId = 0, vb = null, step = 0;
+  let view = 'topo', booted = true, cur = null, P = null, nodeEl = {}, linkEl = {}, labelEl = {}, selected = null, lastFocus = null, runId = 0, vb = null, step = 0;
 
   // ---------- 콘솔 ----------
   let lines = [];
@@ -113,8 +141,9 @@
       nodeEl[n.id] = g;
     });
     el('g', { id: 'pmFx' }, svg);
-    if (!reduce) { svg.classList.add('boot'); setTimeout(() => svg.classList.remove('boot'), 1300); }
+    booted = false; if (view === 'topo') bootAnim();
   }
+  function bootAnim() { booted = true; if (!reduce) { svg.classList.add('boot'); setTimeout(() => svg.classList.remove('boot'), 1300); } }
 
   // ---------- 확대 · 이동 ----------
   // 처음에는 전체가 보이는 최소 축소 상태. 이보다 더 줄일 수 없고, 이 상태에서는 드래그로 움직이지 않는다(확대했을 때만 이동)
@@ -355,46 +384,123 @@
   }
 
   // ---------- 열기 · 닫기 · 전환 ----------
-  function open(id, opener) {
+  function open(id, opener, tab, page) {
     if (!DATA[id]) return;
-    lastFocus = opener || document.activeElement;
-    cur = id; P = DATA[id]; scen = null; filt = null; runId++;
+    if (opener !== false) lastFocus = opener || document.activeElement;
+    cur = id; P = DATA[id]; scen = null; filt = null; selected = null; runId++; // selected 초기화: 다른 프로젝트에서 고른 장비가 남아 자리 표시 모달에서 오류 나던 것 수정
+    view = tab === 'deck' && P.deck ? 'deck' : 'topo';
     $('pmTitle').textContent = P.title; $('pmTool').textContent = P.tool;
     $('pmDetail').href = P.detail || '#';
     $('pmDetail').style.display = P.detail ? '' : 'none';
+    $('pmDetailTop').href = P.detail || '#';
+    $('pmDetailTop').hidden = !P.detail;
+    $('pmTabs').hidden = !P.deck;
+    if (P.deck) setupDeck(page);
     $('pmHint').style.display = P.placeholder ? 'none' : '';
     $('pmBoot').innerHTML = P.placeholder ? `${esc(P.console)} … <em class="w">● 진행 중</em>` : `Connecting to ${esc(P.console)} … <em>● link up</em>`;
     if (root.hidden) { root.hidden = false; root.classList.remove('closing'); document.documentElement.style.overflow = 'hidden'; }
     if (P.placeholder) buildPlaceholder(); else { build(); buildBar(); showSummary(); }
     closeSheet();
     lines = [P.placeholder ? `# ${P.console} · 진행 중 · 콘솔 출력은 추가 예정입니다` : `# ${P.console} 콘솔 · 장비를 누르면 발표 자료의 출력이 표시됩니다`]; draw();
-    history.replaceState(null, '', '#project-' + id);
+    setView(view, true);
     setTimeout(() => root.querySelector('.pm-ic').focus(), 30);
   }
+
+  // ---------- 탭: 토폴로지 · 발표 자료 ----------
+  const tabs = [$('pmTabTopo'), $('pmTabDeck')];
+  function setView(v, quiet) {
+    view = v === 'deck' && P.deck ? 'deck' : 'topo';
+    root.dataset.view = view;
+    tabs.forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === view)); // ← → 키는 쪽 넘기기에 쓰므로 탭은 Tab 키로 이동
+    $('pmDeck').hidden = view !== 'deck';
+    if (view === 'deck') { runId++; showSlide(slide); } else { if (!booted) bootAnim(); }
+    if (view !== 'deck') history.replaceState(null, '', '#project-' + cur);
+    if (!quiet) (view === 'deck' ? $('pmTabDeck') : $('pmTabTopo')).focus();
+  }
+
+  // ---------- 발표 자료 뷰어 ----------
+  let slide = 1, deckOf = null;
+  const img = $('pmSlide'), thumbs = $('pmThumbs'), chap = $('pmChap'), end = $('pmEnd');
+  const pad = (n) => String(n).padStart(2, '0');
+  const src = (n, t) => `${P.deck.dir}/${pad(n)}${t ? '-t' : ''}.webp`;
+  const chapterOf = (n) => { let c = P.deck.chapters[0]; for (const x of P.deck.chapters) if (x[0] <= n) c = x; return c; };
+  function setupDeck(page) {
+    const D = P.deck;
+    $('pmDeckN').textContent = D.pages + '쪽';
+    $('pmPdf').href = D.pdf; $('pmPdfSize').textContent = D.size || '';
+    $('pmEndDetail').href = P.detail || '#';
+    if (deckOf !== cur) {
+      deckOf = cur; slide = 1;
+      chap.innerHTML = D.chapters.map(([n, t]) => `<option value="${n}">${pad(n)} · ${esc(t)}</option>`).join('');
+      let h = '';
+      for (let n = 1; n <= D.pages; n++) h += `<button type="button" class="pm-th" data-slide-to="${n}" aria-label="${n}쪽 · ${esc(chapterOf(n)[1])}"><img src="${src(n, 1)}" alt="" loading="lazy" decoding="async" width="160" height="90"><span>${n}</span></button>`;
+      thumbs.innerHTML = h;
+    }
+    if (page) slide = page; if (slide < 1 || slide > D.pages) slide = 1;
+  }
+  function showSlide(n) {
+    const D = P.deck; if (!D) return;
+    slide = Math.min(Math.max(1, n), D.pages + 1);
+    const atEnd = slide > D.pages;
+    end.hidden = !atEnd; img.hidden = atEnd;
+    if (!atEnd) {
+      img.src = src(slide);
+      img.alt = `${P.title} 발표 자료 ${slide}쪽 · ${chapterOf(slide)[1]}`;
+      [slide + 1, slide - 1].forEach((k) => { if (k >= 1 && k <= D.pages) new Image().src = src(k); });
+      chap.value = chapterOf(slide)[0];
+    }
+    $('pmCount').innerHTML = atEnd ? '끝' : `<b>${slide}</b> / ${D.pages}`;
+    root.querySelector('.pm-dnav.prev').disabled = slide <= 1;
+    root.querySelector('.pm-dnav.next').disabled = atEnd;
+    thumbs.querySelectorAll('.pm-th').forEach((b) => b.toggleAttribute('aria-current', +b.dataset.slideTo === slide));
+    const a = thumbs.querySelector('[aria-current]');
+    if (a) thumbs.scrollTo({ left: a.offsetLeft - (thumbs.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    history.replaceState(null, '', `#project-${cur}-deck${slide > 1 && !atEnd ? '-' + slide : ''}`);
+  }
+  chap.addEventListener('change', () => showSlide(+chap.value));
+  // 좌우로 밀어서 넘기기 (터치)
+  let sx = null, sy = 0;
+  $('pmDStage').addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } });
+  $('pmDStage').addEventListener('pointerup', (e) => {
+    if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) showSlide(slide + (dx < 0 ? 1 : -1));
+  });
+  $('pmDStage').addEventListener('pointercancel', () => { sx = null; });
   function close() {
     runId++; root.classList.add('closing');
     setTimeout(() => { root.hidden = true; root.classList.remove('closing'); document.documentElement.style.overflow = ''; }, reduce ? 0 : 190);
     history.replaceState(null, '', '#projects');
     lastFocus && lastFocus.focus && lastFocus.focus();
   }
-  const go = (d) => open(ORDER[(ORDER.indexOf(cur) + d + ORDER.length) % ORDER.length]);
-  root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go); });
+  const go = (d) => open(ORDER[(ORDER.indexOf(cur) + d + ORDER.length) % ORDER.length], false);
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) close();
+    const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go);
+    const t = e.target.closest('[data-tab]'); if (t) setView(t.dataset.tab, !!t.closest('.pm-tabs')); // 탭을 직접 누른 경우는 이미 포커스가 있음
+    const sl = e.target.closest('[data-slide]'); if (sl) showSlide(slide + +sl.dataset.slide);
+    const st = e.target.closest('[data-slide-to]'); if (st) showSlide(+st.dataset.slideTo);
+  });
   document.addEventListener('keydown', (e) => {
     if (root.hidden) return;
     if (e.key === 'Escape') { if (mobile() && panel.classList.contains('open')) closeSheet(); else close(); return; }
-    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('select,input,.nd')) { go(e.key === 'ArrowRight' ? 1 : -1); return; }
+    if (view === 'deck' && !e.target.closest('select,input')) { // 발표 자료: ← → 쪽 넘기기, Home · End
+      const k = { ArrowRight: 1, ArrowLeft: -1, PageDown: 1, PageUp: -1 }[e.key];
+      if (k) { e.preventDefault(); showSlide(slide + k); return; }
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); showSlide(e.key === 'Home' ? 1 : P.deck.pages); return; }
+    }
+    if (view !== 'deck' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('select,input,.nd')) { go(e.key === 'ArrowRight' ? 1 : -1); return; }
     if (e.key === 'Tab') { // 포커스를 모달 안에서만 순환
-      const f = [...root.querySelectorAll('button,a[href],select,[tabindex="0"]')].filter((x) => x.offsetParent !== null || x.closest('svg'));
+      const f = [...root.querySelectorAll('button,a[href],select,[tabindex="0"]')].filter((x) => !x.disabled && !x.closest('[hidden]') && (x.offsetParent !== null || x.closest('svg')));
       const first = f[0], last = f.at(-1);
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
 
-  // 카드 연결: data-modal 속성이 있는 링크는 모달로 열고, 새 탭 열기(Ctrl/⌘ 클릭)는 상세 페이지로 그대로 둠
+  // 카드 연결: data-modal 속성이 있는 링크는 모달로 열고(data-tab으로 첫 탭 지정), 새 탭 열기(Ctrl/⌘ 클릭)는 링크 주소(상세 페이지 · PDF)로 그대로 둠
   document.querySelectorAll('[data-modal]').forEach((a) => a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault(); open(a.dataset.modal, a);
+    e.preventDefault(); open(a.dataset.modal, a, a.dataset.tab);
   }));
-  const m = location.hash.match(/^#project-(\w+)/); if (m && DATA[m[1]]) open(m[1]);
+  const m = location.hash.match(/^#project-([a-z]+)(-deck(?:-(\d+))?)?$/); if (m && DATA[m[1]]) open(m[1], null, m[2] ? 'deck' : 'topo', m[3] ? +m[3] : 1);
   window.openProjectModal = open;
 })();

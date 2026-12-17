@@ -1,0 +1,16 @@
+/* 백본 회선 + 섹션 포트 (2026-12-16)
+   히어로 아래 왼쪽 여백에 세로 회선 하나가 About~연락 섹션을 잇고, 섹션 제목·프로젝트 카드마다 포트 LED가 달린다.
+   스크롤한 만큼 회선이 시안으로 채워지고, 지나간 포트는 켜진다 (완료 = --ok, 진행 중 = --warn).
+   위치·길이는 js/backbone.js가 계산한다. 색은 모두 변수라 라이트 모드 덮어쓰기가 필요 없다. */
+.bb{position:absolute;left:0;top:0;width:1px;pointer-events:none;z-index:2;background:var(--line);opacity:0;transition:opacity .4s}
+.bb.on{opacity:1}
+.bb-fill{position:absolute;left:0;top:0;width:1px;height:0;background:linear-gradient(180deg,transparent,var(--pri) 120px);box-shadow:0 0 6px var(--pri)}
+.bb-head{position:absolute;left:-3px;top:0;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent),0 0 12px var(--pri)}
+.bb-pt{position:absolute;left:-6px;width:13px;height:13px;margin-top:-6px;border:1px solid var(--line);border-radius:2px;background:var(--bg)}
+.bb-pt::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--mut);opacity:.35;transition:background .3s,opacity .3s,box-shadow .3s}
+.bb-pt.up::after{background:var(--ok);opacity:1;box-shadow:0 0 6px var(--ok)}
+.bb-pt.wip.up::after{background:var(--warn);box-shadow:0 0 6px var(--warn)}
+.bb-br{position:absolute;left:7px;height:1px;background:linear-gradient(90deg,var(--line),transparent);transition:background .3s}
+.bb-br.up{background:linear-gradient(90deg,color-mix(in srgb,var(--pri) 60%,transparent),transparent)}
+@media (max-width:760px){.bb{display:none}}
+@media (prefers-reduced-motion:reduce){.bb-head{display:none}}
