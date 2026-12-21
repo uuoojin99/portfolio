@@ -41,6 +41,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="css/modal.css">
+<link rel="stylesheet" href="css/hero-bg.css">
 <link rel="stylesheet" href="css/backbone.css">
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/constellation.css">
@@ -83,27 +84,6 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 .hg{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:stretch}
 /* 소개 글 칸 = 오른쪽 토폴로지 패널과 같은 너비·높이의 박스 (2026-12-22). 테두리(.hbox)와 그리드 구멍은 이 칸 크기 그대로 */
 .hg>div:first-child{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,3vw,40px)}
-/* 히어로 그리드 (2026-12-22)
-   .hgrid = 그리드 두 장을 담는 층. 왼쪽 소개 글 영역(--tx·--ty·--tw·--th, 아래 스크립트가 계산)만 구멍을 뚫어 그리드가 안 보이게 한다.
-   ::before = 기본 그리드(진하게), ::after = 같은 그리드를 시안으로 그리고 빛 덩어리 두 개로만 보이게 가린다.
-   빛 덩어리는 페이지 왼쪽 끝 ↔ 오른쪽 끝을 계속 오가고(서로 반대 방향), 밝기는 숨 쉬듯 오르내린다. */
-.hgrid{position:absolute;inset:0;pointer-events:none;
-  -webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
-  -webkit-mask-size:100% 100%,var(--tw,0px) var(--th,0px);mask-size:100% 100%,var(--tw,0px) var(--th,0px);
-  -webkit-mask-position:0 0,var(--tx,0px) var(--ty,0px);mask-position:0 0,var(--tx,0px) var(--ty,0px);
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:source-out;mask-composite:subtract}
-.hgrid::before,.hgrid::after{content:"";position:absolute;inset:0;background-size:44px 44px}
-.hgrid::before{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%)}
-.hgrid::after{background-image:linear-gradient(var(--pri) 1px,transparent 1px),linear-gradient(90deg,var(--pri) 1px,transparent 1px);
-  -webkit-mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);
-  -webkit-mask-size:640px 480px,520px 400px;mask-size:640px 480px,520px 400px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  -webkit-mask-position:0% 20%,100% 80%;mask-position:0% 20%,100% 80%;opacity:.4;
-  animation:gridSweep 16s ease-in-out infinite alternate,gridGlow 5.5s ease-in-out infinite}
-@keyframes gridSweep{
-  0%{-webkit-mask-position:0% 20%,100% 80%;mask-position:0% 20%,100% 80%}
-  100%{-webkit-mask-position:100% 30%,0% 70%;mask-position:100% 30%,0% 70%}}
-@keyframes gridGlow{0%,100%{opacity:.25}50%{opacity:.6}}
-@media(prefers-reduced-motion:reduce){.hgrid::after{animation:none!important;opacity:.35}}
 /* 그리드를 비운 소개 글 영역의 테두리: 시안을 옅게 섞은 선 (라이트에서도 --pri가 바뀌어 따로 덮어쓰지 않음) */
 .hbox{position:absolute;left:var(--tx,0px);top:var(--ty,0px);width:var(--tw,0px);height:var(--th,0px);border:1px solid color-mix(in srgb,var(--pri) 32%,var(--line));border-radius:6px;pointer-events:none;box-shadow:0 0 24px -12px color-mix(in srgb,var(--pri) 40%,transparent)}
 .st{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(52,211,153,.35);border-radius:3px;font-size:14px;color:var(--ok);background:rgba(52,211,153,.07)}
@@ -157,7 +137,6 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         <li><b>1</b>준비 중</li>
         <li><b>네트워크관리사 2급</b>보유</li>
       </ul>
-      <p class="note rv">한 줄 소개는 임시 예시 문구입니다.</p>
     </div>
 
     <div class="panel rv" aria-label="기업 네트워크 토폴로지와 콘솔 출력 애니메이션">
@@ -231,7 +210,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
     <div class="ag">
       <div class="bio rv">
         <h3>이우진 · Woojin Lee</h3>
-        <p class="placeholder">자기소개가 들어갈 자리입니다. (임시: 지원 분야, 관심사, 강점을 직접 작성해 주세요)</p>
+        <p>안정적인 네트워크 환경을 고민하고, 끊임없이 배우며 성장하는 엔지니어입니다.</p>
         <ul class="kv">
           <li><b>지원 분야</b><span>네트워크 인프라 엔지니어 (신입)</span></li>
           <li><b>관심 영역</b><span>기업 네트워크 · Windows/Linux 서버 · 클라우드</span></li>
@@ -387,7 +366,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         </div>
       </article>
       <article class="card rv">
-        <a class="mtp" href="https://github.com/uuoojin99/linux-web-admincenter" target="_blank" rel="noopener" tabindex="-1" title="GitHub 저장소 열기"><svg class="topo mt" data-mt="lac" viewBox="0 0 480 280" role="img" aria-label="관리자 PC는 SSH 터널, 휴대폰은 Tailscale로 LAC 중앙 서버에 접속하고, 중앙 서버가 SSH로 노드 서버들을 관리하는 구성도"></svg><span class="mtp-go" aria-hidden="true">GitHub에서 보기 ↗</span></a>
+        <a class="mtp" data-alt="lac" href="https://github.com/uuoojin99/linux-web-admincenter" target="_blank" rel="noopener" tabindex="-1" title="GitHub 저장소 열기"><svg class="topo mt" data-mt="lac" viewBox="0 0 480 280" role="img" aria-label="관리자 PC는 SSH 터널, 휴대폰은 Tailscale로 LAC 중앙 서버에 접속하고, 중앙 서버가 SSH로 노드 서버들을 관리하는 구성도"></svg><span class="mtp-go" aria-hidden="true">GitHub에서 보기 ↗</span></a>
         <div class="cb">
         <div class="top"><span>Linux · Server</span><span class="bdg ok">✓ v1.1.0</span></div>
         <h3>리눅스 관리 센터 (LAC)</h3>
@@ -679,6 +658,7 @@ run();
 <script src="js/modal.js"></script>
 <script src="js/shots.js"></script>
 <script src="js/card-deck.js"></script>
+<script src="js/hero-map.js"></script>
 <script src="js/backbone.js"></script>
 <script src="js/constellation.js"></script>
 <script src="js/theme.js"></script>

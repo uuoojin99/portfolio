@@ -61,6 +61,7 @@
     }
   });
 
+  window.openShots = open; // js/card-deck.js가 LAC 카드의 웹 화면을 누르면 부른다
   document.querySelectorAll('a[data-shot]').forEach((a) => a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault(); open(a.dataset.shot, a);

@@ -1,0 +1,35 @@
+/* 상단 배경 공용 (2026-12-22): 그리드 + 일렁이는 시안 빛 + 도트 지도 + 대한민국에서 뻗는 VPN 선
+   index.html 히어로(.hero)와 상세 페이지 상단(.ph)이 같이 쓴다. 지도·선은 js/hero-map.js가 .hgrid 안에 그린다.
+   색은 변수만 써서 라이트 덮어쓰기는 theme.css의 .hgrid::before 진하기뿐. */
+/* 히어로 그리드 (2026-12-22)
+   .hgrid = 그리드 두 장을 담는 층. 왼쪽 소개 글 영역(--tx·--ty·--tw·--th, 아래 스크립트가 계산)만 구멍을 뚫어 그리드가 안 보이게 한다.
+   ::before = 기본 그리드(진하게), ::after = 같은 그리드를 시안으로 그리고 빛 덩어리 두 개로만 보이게 가린다.
+   빛 덩어리는 페이지 왼쪽 끝 ↔ 오른쪽 끝을 계속 오가고(서로 반대 방향), 밝기는 숨 쉬듯 오르내린다. */
+.hgrid{position:absolute;inset:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-size:100% 100%,var(--tw,0px) var(--th,0px);mask-size:100% 100%,var(--tw,0px) var(--th,0px);
+  -webkit-mask-position:0 0,var(--tx,0px) var(--ty,0px);mask-position:0 0,var(--tx,0px) var(--ty,0px);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:source-out;mask-composite:subtract}
+.hgrid::before,.hgrid::after{content:"";position:absolute;inset:0;background-size:44px 44px}
+.hgrid::before{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%)}
+.hgrid::after{background-image:linear-gradient(var(--pri) 1px,transparent 1px),linear-gradient(90deg,var(--pri) 1px,transparent 1px);
+  -webkit-mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);
+  -webkit-mask-size:640px 480px,520px 400px;mask-size:640px 480px,520px 400px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0% 20%,100% 80%;mask-position:0% 20%,100% 80%;opacity:.4;
+  animation:gridSweep 16s ease-in-out infinite alternate,gridGlow 5.5s ease-in-out infinite}
+@keyframes gridSweep{
+  0%{-webkit-mask-position:0% 20%,100% 80%;mask-position:0% 20%,100% 80%}
+  100%{-webkit-mask-position:100% 30%,0% 70%;mask-position:100% 30%,0% 70%}}
+@keyframes gridGlow{0%,100%{opacity:.25}50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.hgrid::after{animation:none!important;opacity:.35}}
+/* 도트 지도 + VPN 선 (js/hero-map.js) */
+.hmap{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hmap circle{fill:var(--mut);opacity:.26}
+.harc-ln{fill:none;stroke:var(--warn);stroke-width:1.4;stroke-dasharray:5 6;opacity:.55;animation:harcDash 1.6s linear infinite}
+.harc-pt .core{fill:var(--pri)}
+.harc-pt .ring{fill:none;stroke:var(--pri);stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:harcPing 2.6s ease-out infinite}
+.harc-pt text{fill:var(--ink);font:600 11px var(--mono);opacity:.8}
+.harc-pk{fill:var(--warn);filter:drop-shadow(0 0 5px var(--warn))}
+@keyframes harcPing{0%{transform:scale(1);opacity:.8}100%{transform:scale(4.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.harc-ln,.harc-pt .ring{animation:none}}
+@keyframes harcDash{to{stroke-dashoffset:-20}}

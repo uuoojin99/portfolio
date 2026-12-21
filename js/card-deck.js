@@ -1,5 +1,5 @@
 /* 프로젝트 카드 미니 토폴로지 ↔ 발표 자료 표지 (index.html 전용, 스타일은 index.html의 .mtw · .mtd · .mtn)
-   발표 자료가 있는 카드(window.TOPOLOGY[key].deck)의 토폴로지 영역에 좌우 화살표를 붙인다.
+   발표 자료가 있는 카드(window.TOPOLOGY[key].deck)와 리눅스 관리 센터 카드(data-alt="lac", 웹 화면 스크린샷)의 토폴로지 영역에 좌우 화살표를 붙인다.
    화살표는 두 화면만 오간다: 미니 토폴로지 ↔ 발표 자료 표지(1쪽). 쪽을 넘기지는 않는다 (2026-12-22 사용자 요청).
    표지 뒤로 2·3쪽 썸네일이 오른쪽 아래 대각선으로 펼쳐지고, 누르면 발표 자료 모달이 1쪽부터 열린다.
    화살표는 마우스를 올리거나 포커스가 있을 때 보이고, 터치 기기에서는 늘 보인다. 터치는 좌우로 밀어서도 바꾼다.
@@ -9,23 +9,35 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const arrow = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
-  const cards = [], PERIOD = 5000; // 자동 전환 간격 (2026-12-22 사용자 요청: 5초, 두 카드 동시에)
-  document.querySelectorAll('#projects a.mtp[data-modal]').forEach((mtp) => {
-    const key = mtp.dataset.modal, D = DATA[key] && DATA[key].deck;
-    if (!D) return;
-    const src = (n, t) => `${D.dir}/${String(n).padStart(2, '0')}${t ? '-t' : ''}.webp`;
+  const cards = [], PERIOD = 5000; // 자동 전환 간격 (2026-12-22 사용자 요청: 5초, 모든 카드 동시에)
+  // 카드마다 전환될 화면: 발표 자료가 있는 카드는 표지, 리눅스 관리 센터(data-alt="lac")는 웹 화면 스크린샷 (2026-12-22)
+  const spec = (mtp) => {
+    const D = mtp.dataset.modal && DATA[mtp.dataset.modal] && DATA[mtp.dataset.modal].deck;
+    if (D) {
+      const src = (n, t) => `${D.dir}/${String(n).padStart(2, '0')}${t ? '-t' : ''}.webp`;
+      return { imgs: [src(1), src(2, true), src(3, true)], alt: '발표 자료 표지', label: '발표 자료', sub: `${D.pages}쪽`, go: '눌러서 발표 자료 보기',
+        aria: `발표 자료 ${D.pages}쪽 열기`, what: '발표 자료 표지', open: (el) => window.openProjectModal && window.openProjectModal(mtp.dataset.modal, el, 'deck', 1) };
+    }
+    if (mtp.dataset.alt === 'lac') return { imgs: ['images/lac-dashboard.png', 'images/lac-tui.png'], alt: 'LAC 웹 대시보드', label: '웹 화면', sub: 'LAC 대시보드', go: '눌러서 크게 보기',
+      aria: '리눅스 관리 센터 웹 화면 크게 보기', what: '웹 화면', open: (el) => window.openShots && window.openShots('web', el) };
+    return null;
+  };
+  document.querySelectorAll('#projects a.mtp[data-modal], #projects a.mtp[data-alt]').forEach((mtp) => {
+    const S = spec(mtp);
+    if (!S) return;
 
     const w = document.createElement('div');
     w.className = 'mtw';
     mtp.before(w); w.appendChild(mtp);
+    const back = S.imgs.slice(1).map((s, i) => `<img class="b${i + 1}" alt="" decoding="async" loading="lazy" src="${s}">`).reverse().join('');
     w.insertAdjacentHTML('beforeend', `
-      <button class="mtd" type="button" tabindex="-1" aria-hidden="true" aria-haspopup="dialog" aria-label="발표 자료 ${D.pages}쪽 열기">
-        <span class="mtd-st"><img class="b2" alt="" decoding="async" loading="lazy" src="${src(3, true)}"><img class="b1" alt="" decoding="async" loading="lazy" src="${src(2, true)}"><img class="f" alt="발표 자료 표지" decoding="async" loading="lazy" src="${src(1)}"></span>
-        <span class="mtd-lb"><b>발표 자료</b><span>${D.pages}쪽</span></span>
-        <span class="mtd-go" aria-hidden="true">눌러서 발표 자료 보기</span>
+      <button class="mtd" type="button" tabindex="-1" aria-hidden="true" aria-haspopup="dialog" aria-label="${S.aria}">
+        <span class="mtd-st">${back}<img class="f" alt="${S.alt}" decoding="async" loading="lazy" src="${S.imgs[0]}"></span>
+        <span class="mtd-lb"><b>${S.label}</b><span>${S.sub}</span></span>
+        <span class="mtd-go" aria-hidden="true">${S.go}</span>
       </button>
-      <button class="mtn prev" type="button" aria-label="토폴로지와 발표 자료 표지 바꿔 보기">${arrow('M15 5l-7 7 7 7')}</button>
-      <button class="mtn next" type="button" aria-label="토폴로지와 발표 자료 표지 바꿔 보기">${arrow('M9 5l7 7-7 7')}</button>
+      <button class="mtn prev" type="button" aria-label="토폴로지와 ${S.what} 바꿔 보기">${arrow('M15 5l-7 7 7 7')}</button>
+      <button class="mtn next" type="button" aria-label="토폴로지와 ${S.what} 바꿔 보기">${arrow('M9 5l7 7-7 7')}</button>
       <span class="mtc" aria-live="polite"></span>`);
     const deck = w.querySelector('.mtd'), cnt = w.querySelector('.mtc');
     let on = false;
@@ -35,11 +47,11 @@
       if (v === on) return; on = v;
       w.classList.toggle('on', on);
       deck.tabIndex = on ? 0 : -1; deck.setAttribute('aria-hidden', String(!on));
-      cnt.textContent = on ? '발표 자료 표지' : '토폴로지';
+      cnt.textContent = on ? S.what : '토폴로지';
     };
     const toggle = () => set(!on);
     w.querySelectorAll('.mtn').forEach((b) => b.addEventListener('click', toggle));
-    deck.addEventListener('click', () => window.openProjectModal && window.openProjectModal(key, deck, 'deck', 1));
+    deck.addEventListener('click', () => S.open(deck));
     // 터치: 좌우로 밀어서 바꾸기
     let sx = null, sy = 0, moved = false;
     w.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; moved = false; } });

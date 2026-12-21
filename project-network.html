@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/project.css">
 <script>document.documentElement.classList.add('js')</script>
 <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t})()</script>
-<link rel="stylesheet" href="css/signal.css">
+<link rel="stylesheet" href="css/hero-bg.css">
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
@@ -33,6 +33,7 @@
 </header>
 
 <section class="ph">
+  <div class="hgrid" aria-hidden="true"></div>
   <div class="wrap">
     <a class="back" href="index.html#projects">← 프로젝트 목록</a>
     <p class="crumb">~/projects/<b>enterprise-network</b></p>
@@ -619,10 +620,6 @@ Time source is <span class="g">NTP</span></pre>
           </tbody>
         </table>
       </div>
-      <div class="placeholder rv" style="margin-top:20px">
-        <p>추가 예정: 직접 느낀 배운 점을 써 주세요.</p>
-        <p>예시 방향: IPsec VPN에 DH 그룹 5를 썼지만 실무에서는 14 이상이 권장된다는 점처럼, "동작하는 설정"과 "권장되는 설정"이 다를 수 있다는 것.</p>
-      </div>
     </section>
 
     <!-- 09 첨부 -->
@@ -647,7 +644,7 @@ Time source is <span class="g">NTP</span></pre>
 
 <footer class="ft"><div class="wrap"><span>© 2026 이우진 Woojin Lee</span><span>Network Infrastructure Engineer</span></div></footer>
 <script src="js/project.js"></script>
-<script src="js/signal.js"></script>
+<script src="js/hero-map.js"></script>
 <script src="js/theme.js"></script>
 </body>
 </html>

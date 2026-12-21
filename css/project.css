@@ -23,7 +23,7 @@ code{font-family:var(--mono);font-size:.9em;color:var(--pri);background:rgba(43,
 
 /* 상단 소개 */
 .ph{position:relative;padding:clamp(36px,6vw,72px) 0 clamp(32px,5vw,56px);background:radial-gradient(800px 420px at 85% 0%,rgba(255,255,255,.035),transparent 60%),linear-gradient(var(--bg),var(--bg2));border-bottom:1px solid var(--line)}
-.ph::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.3;-webkit-mask-image:radial-gradient(ellipse at 80% 20%,#000 10%,transparent 65%);mask-image:radial-gradient(ellipse at 80% 20%,#000 10%,transparent 65%);pointer-events:none}
+/* 상단 그리드·지도·VPN 선은 css/hero-bg.css + js/hero-map.js (메인 히어로와 같음, 2026-12-22) */
 .ph .wrap{position:relative}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--mut);font-size:15px}
 .back:hover{color:var(--pri)}
