@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
 <script>document.documentElement.classList.add('js')</script>
 <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t})()</script>
+<script>try{if(localStorage.getItem('motion')==='off')document.documentElement.dataset.motion='off'}catch(e){}</script>
 <style>
 /* VOICE: 침착하고 정확한 엔지니어의 관제실. 과장 없이, 신호는 분명하게.
    IDEA: NOC 관제 화면 — 링크 상태등, 흐르는 패킷, CLI 출력.
@@ -40,7 +41,6 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="css/modal.css">
-<link rel="stylesheet" href="css/signal.css">
 <link rel="stylesheet" href="css/backbone.css">
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/constellation.css">
@@ -80,8 +80,32 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 
 <style>
 .hero{position:relative;padding:clamp(40px,6vw,80px) 0 clamp(48px,6vw,72px);background:radial-gradient(900px 500px at 85% 10%,rgba(255,255,255,.035),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.35;-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);pointer-events:none}
-.hg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(28px,4vw,56px);align-items:center}
+.hg{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:stretch}
+/* 소개 글 칸 = 오른쪽 토폴로지 패널과 같은 너비·높이의 박스 (2026-12-22). 테두리(.hbox)와 그리드 구멍은 이 칸 크기 그대로 */
+.hg>div:first-child{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,3vw,40px)}
+/* 히어로 그리드 (2026-12-22)
+   .hgrid = 그리드 두 장을 담는 층. 왼쪽 소개 글 영역(--tx·--ty·--tw·--th, 아래 스크립트가 계산)만 구멍을 뚫어 그리드가 안 보이게 한다.
+   ::before = 기본 그리드(진하게), ::after = 같은 그리드를 시안으로 그리고 빛 덩어리 두 개로만 보이게 가린다.
+   빛 덩어리는 페이지 왼쪽 끝 ↔ 오른쪽 끝을 계속 오가고(서로 반대 방향), 밝기는 숨 쉬듯 오르내린다. */
+.hgrid{position:absolute;inset:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-size:100% 100%,var(--tw,0px) var(--th,0px);mask-size:100% 100%,var(--tw,0px) var(--th,0px);
+  -webkit-mask-position:0 0,var(--tx,0px) var(--ty,0px);mask-position:0 0,var(--tx,0px) var(--ty,0px);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:source-out;mask-composite:subtract}
+.hgrid::before,.hgrid::after{content:"";position:absolute;inset:0;background-size:44px 44px}
+.hgrid::before{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%)}
+.hgrid::after{background-image:linear-gradient(var(--pri) 1px,transparent 1px),linear-gradient(90deg,var(--pri) 1px,transparent 1px);
+  -webkit-mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);
+  -webkit-mask-size:640px 480px,520px 400px;mask-size:640px 480px,520px 400px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0% 20%,100% 80%;mask-position:0% 20%,100% 80%;opacity:.4;
+  animation:gridSweep 16s ease-in-out infinite alternate,gridGlow 5.5s ease-in-out infinite}
+@keyframes gridSweep{
+  0%{-webkit-mask-position:0% 20%,100% 80%;mask-position:0% 20%,100% 80%}
+  100%{-webkit-mask-position:100% 30%,0% 70%;mask-position:100% 30%,0% 70%}}
+@keyframes gridGlow{0%,100%{opacity:.25}50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.hgrid::after{animation:none!important;opacity:.35}}
+/* 그리드를 비운 소개 글 영역의 테두리: 시안을 옅게 섞은 선 (라이트에서도 --pri가 바뀌어 따로 덮어쓰지 않음) */
+.hbox{position:absolute;left:var(--tx,0px);top:var(--ty,0px);width:var(--tw,0px);height:var(--th,0px);border:1px solid color-mix(in srgb,var(--pri) 32%,var(--line));border-radius:6px;pointer-events:none;box-shadow:0 0 24px -12px color-mix(in srgb,var(--pri) 40%,transparent)}
 .st{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(52,211,153,.35);border-radius:3px;font-size:14px;color:var(--ok);background:rgba(52,211,153,.07)}
 .st i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:led 2s infinite}
 .hero h1{margin:20px 0 6px;font-size:clamp(40px,6vw,56px);line-height:1.05;letter-spacing:-.02em}
@@ -117,6 +141,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 @media(max-width:520px){.topo .el{display:none}.term{font-size:12px;height:140px}}
 </style>
 <section class="hero" id="top">
+  <div class="hgrid" aria-hidden="true"></div><div class="hbox" aria-hidden="true"></div>
   <div class="wrap hg">
     <div>
       <span class="st rv"><i aria-hidden="true"></i>Open to work · 신입 지원 중</span>
@@ -128,11 +153,11 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         <a class="btn" href="#contact">연락하기</a>
       </div>
       <ul class="facts rv">
-        <li><b>2</b>완료 프로젝트</li>
-        <li><b>1</b>진행 중</li>
+        <li><b>3</b>프로젝트</li>
+        <li><b>1</b>준비 중</li>
         <li><b>네트워크관리사 2급</b>보유</li>
       </ul>
-      <p class="note rv">한 줄 소개와 연락처는 임시 예시 문구입니다.</p>
+      <p class="note rv">한 줄 소개는 임시 예시 문구입니다.</p>
     </div>
 
     <div class="panel rv" aria-label="기업 네트워크 토폴로지와 콘솔 출력 애니메이션">
@@ -276,6 +301,42 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 .mt .cap{fill:var(--mut);font:12px var(--mono)}
 @media(max-width:900px){.card{grid-template-columns:minmax(0,1fr)}.mtp{min-height:0}.mtp-go{opacity:1;transform:none}}
 .act.pri{grid-column:1/-1}
+/* 미니 토폴로지 ↔ 발표 자료 넘겨 보기 (js/card-deck.js) */
+.mtw{position:relative;display:flex;flex-direction:column}
+.mtw>.mtp{flex:1}
+.mtd{position:absolute;inset:0;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;overflow:hidden;container-type:size;transition:border-color .25s}
+/* 서서히 바뀌기: 표지 층이 토폴로지 위에서 0.8초 동안 나타나고 사라진다 */
+.mtd{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease,visibility 0s linear .8s,border-color .25s}
+.mtw.on .mtd{opacity:1;visibility:visible;pointer-events:auto;transition:visibility 0s,border-color .25s;animation:mtdFade .8s ease}
+@keyframes mtdFade{from{opacity:0}}
+.mtd:hover{border-color:rgba(43,196,224,.55)}
+.mtd:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.mtd-st{position:relative;display:block;width:min(calc(92cqw - 30px),calc((100cqh - 74px) * 16 / 9));aspect-ratio:16/9;transform:translate(-14px,-2px)}
+.mtd-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:1px solid var(--line);border-radius:3px;background:var(--sf)}
+.mtd-st .b2{transform:translate(30px,26px) rotate(3deg);opacity:.45;box-shadow:0 10px 24px -14px rgba(0,0,0,.8)}
+.mtd-st .b1{transform:translate(15px,13px) rotate(1.5deg);opacity:.75;box-shadow:0 10px 24px -14px rgba(0,0,0,.8)}
+.mtd-st .f{box-shadow:0 18px 40px -18px rgba(0,0,0,.85);transition:transform .25s}
+.mtd:hover .mtd-st .f{transform:translate(-2px,-3px)}
+.mtd-lb{position:absolute;left:12px;top:10px;display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--mut);white-space:nowrap}
+.mtd-lb b{font:600 12px var(--mono);color:var(--pri)}
+.mtd-go{position:absolute;right:10px;top:8px;padding:4px 10px;border-radius:3px;border:1px solid var(--line);background:var(--sf);font-size:13px;font-weight:600;opacity:0;transition:opacity .25s}
+.mtd:hover .mtd-go,.mtd:focus-visible .mtd-go{opacity:1}
+.mtn{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:44px;height:44px;margin-top:-22px;padding:0;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--sf) 88%,transparent);color:var(--ink);cursor:pointer;opacity:0;transition:opacity .2s,border-color .2s,color .2s}
+.mtn svg{width:20px;height:20px}
+.mtn.prev{left:8px}.mtn.next{right:8px}
+.mtn:hover{border-color:var(--pri);color:var(--pri)}
+.mtn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.mtw:hover .mtn,.mtw:focus-within .mtn{opacity:1}
+.mtc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(hover:none){.mtn{opacity:1}.mtd-go{display:none}}
+@media(max-width:900px){.mtw>.mtp{min-height:250px}}
+@media(prefers-reduced-motion:reduce){.mtd,.mtw.on .mtd,.mtd-st img,.mtn,.mtd-go{animation:none!important;transition:none}}
+/* 더보기: 메인에는 3개만, 준비 중 프로젝트는 버튼을 눌러야 보인다 */
+.card.xtra:not(.open){display:none}
+.pmore{display:flex;justify-content:center;margin-top:24px}
+.pmore small{font:12px var(--mono);color:var(--warn);font-weight:400}
+.pmore .ar{display:inline-block;transition:transform .25s}
+.pmore [aria-expanded=true] .ar{transform:rotate(180deg)}
 @media(max-width:380px){.acts{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.act,.act.pri span,.mtp,.mtp-go{transition:none}}
 </style>
@@ -325,10 +386,30 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         </div>
         </div>
       </article>
-      <article class="card wipc rv">
+      <article class="card rv">
+        <a class="mtp" href="https://github.com/uuoojin99/linux-web-admincenter" target="_blank" rel="noopener" tabindex="-1" title="GitHub 저장소 열기"><svg class="topo mt" data-mt="lac" viewBox="0 0 480 280" role="img" aria-label="관리자 PC는 SSH 터널, 휴대폰은 Tailscale로 LAC 중앙 서버에 접속하고, 중앙 서버가 SSH로 노드 서버들을 관리하는 구성도"></svg><span class="mtp-go" aria-hidden="true">GitHub에서 보기 ↗</span></a>
+        <div class="cb">
+        <div class="top"><span>Linux · Server</span><span class="bdg ok">✓ v1.1.0</span></div>
+        <h3>리눅스 관리 센터 (LAC)</h3>
+        <p class="tool">Ubuntu · Python · Flask · SSH · Tailscale</p>
+        <p class="d">여러 대의 우분투 서버를 중앙 서버 한 곳에서 웹 화면과 터미널 화면(TUI)으로 관리하는 도구를 만들었습니다.</p>
+        <ul class="pts">
+          <li><b>중앙 관리</b><span>노드에는 설치 없이 SSH 키만 등록</span></li>
+          <li><b>관리 화면</b><span>18개 화면, 웹 · TUI 같은 기능</span></li>
+          <li><b>안전 장치</b><span>감사 로그 · root 작업은 검증된 helper만</span></li>
+          <li><b>원격 접속</b><span>Tailscale · TOTP 2단계 인증</span></li>
+        </ul>
+        <div class="acts">
+          <a class="act" href="images/lac-dashboard.png" data-shot="web" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1"/><path d="M3 8h18M8 21h8M12 17v4"/></svg>웹 화면</a>
+          <a class="act" href="images/lac-tui.png" data-shot="tui" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>TUI 화면</a>
+          <a class="act pri" href="https://github.com/uuoojin99/linux-web-admincenter" target="_blank" rel="noopener">GitHub 저장소 <span aria-hidden="true">↗</span></a>
+        </div>
+        </div>
+      </article>
+      <article class="card wipc xtra rv" id="pextra">
         <a class="mtp" href="#projects" data-modal="cloud" data-tab="topo" aria-haspopup="dialog" tabindex="-1" title="프로젝트 열기"><svg class="topo mt" data-mt="cloud" viewBox="0 0 480 280" role="img" aria-label="토폴로지 추가 예정"></svg></a>
         <div class="cb">
-        <div class="top"><span>Linux · Cloud</span><span class="bdg wip"><i></i>진행 중</span></div>
+        <div class="top"><span>Linux · Cloud</span><span class="bdg wip"><i></i>준비 중</span></div>
         <h3>Linux · Docker · AWS 웹서버 운영</h3>
         <p class="tool">Linux · Docker · AWS</p>
         <p class="d">리눅스 서버 위에 컨테이너 기반 웹 서비스를 올리고, 클라우드 환경에서 운영하는 프로젝트를 진행하고 있습니다.</p>
@@ -345,6 +426,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         </div>
       </article>
     </div>
+    <div class="pmore rv"><button class="btn" id="pmore" type="button" aria-expanded="false" aria-controls="pextra">더보기 <small>준비 중 1</small> <span class="ar" aria-hidden="true">▾</span></button></div>
   </div>
 </section>
 
@@ -381,8 +463,8 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
       </div>
       <div class="grp rv">
         <h3><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 21h13a5 5 0 0 0 .6-9.96A7 7 0 0 0 8.2 11.2 5 5 0 0 0 8 21z"/></svg>Linux · Cloud</h3>
-        <div class="chips"><span class="chip lr">Linux</span><span class="chip lr">Docker</span><span class="chip lr">AWS</span></div>
-        <p class="used"><b>사용 프로젝트</b> · Linux · Docker · AWS 웹서버 운영 (진행 중)</p>
+        <div class="chips"><span class="chip">Linux (Ubuntu)</span><span class="chip">Python · Flask</span><span class="chip">SSH</span><span class="chip">systemd</span><span class="chip">Tailscale</span><span class="chip lr">Docker</span><span class="chip lr">AWS</span></div>
+        <p class="used"><b>사용 프로젝트</b> · 리눅스 관리 센터 (LAC) · Linux · Docker · AWS 웹서버 운영 (준비 중)</p>
       </div>
     </div>
     <div class="leg rv"><span>실습 완료</span><span class="l2">학습 · 진행 중</span></div>
@@ -408,12 +490,11 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
     <div class="rv">
       <h2>함께 일할 팀을 찾고 있습니다</h2>
       <p class="lead">네트워크와 서버 인프라를 안정적으로 운영하는 엔지니어로 성장하고 싶습니다. 편하게 연락 주세요.</p>
-      <div class="cta"><a class="btn pri" href="mailto:woojin.lee@example.com">이메일 보내기 <span aria-hidden="true">→</span></a></div>
-      <p class="note">이메일 주소는 임시 값입니다. 실제 주소로 바꿔야 합니다.</p>
+      <div class="cta"><a class="btn pri" href="mailto:lwj0514@naver.com">이메일 보내기 <span aria-hidden="true">→</span></a><a class="btn" href="https://github.com/uuoojin99" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="links rv">
-      <div class="lnk"><div><small>Email <em class="tmp">임시</em></small><span id="mail">woojin.lee@example.com</span></div><button class="btn cp" id="copy" type="button">복사</button></div>
-      <div class="lnk"><div><small>GitHub</small><span>추가 예정</span></div></div>
+      <div class="lnk"><div><small>Email</small><span id="mail">lwj0514@naver.com</span></div><button class="btn cp" id="copy" type="button">복사</button></div>
+      <div class="lnk"><div><small>GitHub</small><span>github.com/uuoojin99</span></div><a class="btn cp" href="https://github.com/uuoojin99" target="_blank" rel="noopener" aria-label="GitHub 프로필 열기 (새 탭)">열기 <span aria-hidden="true">↗</span></a></div>
       <div class="lnk"><div><small>Resume</small><span>PDF 준비 중</span></div></div>
     </div>
   </div>
@@ -425,6 +506,26 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 .toast{position:fixed;left:50%;bottom:24px;z-index:95;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:4px;background:var(--sf);border:1px solid var(--pri);font-size:15px;box-shadow:0 18px 40px -16px rgba(0,0,0,.8);transition:opacity .3s,transform .3s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style>
+/* 오른쪽 아래 떠 있는 버튼 (2026-12-22): 움직임 끄기 · 맨 위로. js 아래 "떠 있는 버튼" */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:8px}
+.fab button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--sf) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);cursor:pointer;box-shadow:0 10px 28px -14px rgba(0,0,0,.6);transition:border-color .2s,color .2s,opacity .25s,transform .25s}
+.fab button:hover{border-color:var(--pri);color:var(--pri)}
+.fab button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.fab svg{width:20px;height:20px}
+.fab .top{opacity:0;transform:translateY(8px);pointer-events:none}
+.fab.sc .top{opacity:1;transform:none;pointer-events:auto}
+.fab .mo .play{display:none}
+html[data-motion=off] .fab .mo .play{display:block}html[data-motion=off] .fab .mo .pause{display:none}
+html[data-motion=off] .fab .mo{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+/* 움직임 끄기: CSS 애니메이션은 모두 멈추고(그리드 빛·LED·커서 등), SVG 패킷·별자리·콘솔 타이핑·카드 자동 전환은 스크립트가 멈춘다 */
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation:none!important}
+html[data-motion=off]{scroll-behavior:auto}
+</style>
+<div class="fab" id="fab">
+  <button class="mo" id="fabMotion" type="button" aria-pressed="false" aria-label="움직임 끄기" title="움직임 끄기"><svg class="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+  <button class="top" id="fabTop" type="button" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</div>
 <footer class="ft"><div class="wrap"><span>© 2026 이우진 Woojin Lee</span><span>Network Infrastructure Engineer</span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -464,6 +565,19 @@ addEventListener('scroll',spy,{passive:true});spy();
 /* 이메일 복사 */
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#mail').textContent);say('이메일 주소를 복사했습니다')}catch(_){say('복사가 막혀 있습니다. 주소를 직접 선택해 주세요')}});
 
+/* 히어로 그리드: 왼쪽 소개 글 영역은 그리드를 비운다 (.hgrid 마스크 구멍) */
+{
+  const hero=$('.hero'),txt=$('.hg>div');
+  const hole=()=>{const h=hero.getBoundingClientRect(),t=txt.getBoundingClientRect(),p=0;
+    hero.style.setProperty('--tx',Math.max(t.left-h.left-p,0)+'px');hero.style.setProperty('--ty',Math.max(t.top-h.top-p,0)+'px');
+    hero.style.setProperty('--tw',t.width+p*2+'px');hero.style.setProperty('--th',t.height+p*2+'px')};
+  new ResizeObserver(hole).observe(hero);document.fonts&&document.fonts.ready.then(hole);hole();
+}
+
+/* 프로젝트 더보기 */
+const pm=$('#pmore'),px=$('#pextra');
+pm.addEventListener('click',()=>{const on=!px.classList.contains('open');px.classList.toggle('open',on);pm.setAttribute('aria-expanded',on);pm.firstChild.textContent=on?'접기 ':'더보기 ';pm.querySelector('small').hidden=on;if(on)px.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})});
+
 /* 패킷 애니메이션 */
 const flows=[['l1',0,2.2,''],['l3',.4,1.8,''],['l4',.9,2,''],['l7',1.6,1.6,''],['l5',.2,2,''],['l9',1,1.6,''],['l8',2.2,1.6,'r'],['l6',.6,1.6,'r'],['l2',0,2.4,'w'],['l2',1.2,2.4,'w r'],['l1',1.3,2.2,'r']];
 if(!reduce)$('#pks').innerHTML=flows.map(([id,b,d,f])=>`<circle class="pk ${f.includes('w')?'w':''}" r="3.6"><animateMotion dur="${d}s" begin="${b}s" repeatCount="indefinite"${f.includes('r')?' keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}><mpath href="#${id}"/></animateMotion></circle>`).join('');
@@ -481,6 +595,12 @@ const MT={
   links:[['M240 36L120 96','wan'],['M240 36L370 96','wan'],['M120 96L120 150'],['M370 96L370 150'],['M120 150L55 205'],['M120 150L185 205'],['M120 150L55 255'],['M120 150L185 255'],['M370 150L370 215'],
    ['M55 205L185 205','repl'],['M55 191C120 165 250 165 370 201','repl','DC 복제',262,160]],
   nodes:[['Internet',240,36,100],['Router',120,96,90],['Router',370,96,90],['Switch',120,150,90],['Switch',370,150,90],['HQ-DC-01',55,205,104],['HQ-CORE-01',185,205,108],['HQ-FILE-01',55,255,104],['HQ-WEB-01',185,255,104],['SECOND-DC-01',370,215,124]]
+ },
+ /* 리눅스 관리 센터: README의 구성 — PC는 SSH 터널, 휴대폰은 Tailscale, 중앙이 SSH로 노드 관리(노드 수는 예시) */
+ lac:{
+  links:[['M100 60L240 116','','SSH 터널',60,104],['M380 60L240 116','vpn','Tailscale',340,104],['M240 144L110 212','','SSH',126,170],['M240 144L240 212'],['M240 144L370 212']],
+  nodes:[['관리자 PC',100,46,110],['휴대폰',380,46,96],['LAC 중앙',240,130,120],['Node 1',110,226,96],['Node 2',240,226,96],['Node 3',370,226,96]],
+  cap:'노드에는 설치 없음 · 중앙 SSH 키만 등록'
  },
  cloud:{ph:true,
   links:[['M240 60L120 140','ph'],['M240 60L360 140','ph'],['M120 140L240 220','ph'],['M360 140L240 220','ph']],
@@ -520,7 +640,7 @@ const MAX=7;let lines=[];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=l=>{if(l.startsWith('<g>'))return`<span class="g">${esc(l.slice(3))}</span>`;const m=l.match(/^(\S+[#>])(.*)$/);return m?`<span class="p">${esc(m[1])}</span>${esc(m[2])}`:esc(l)};
 const render=(typing)=>{term.innerHTML=lines.slice(-MAX).map(l=>`<div>${fmt(l)}</div>`).join('')+(typing!==undefined?`<div>${fmt(typing)}<span class="cur"></span></div>`:'<div><span class="cur"></span></div>')};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=async ms=>{await new Promise(r=>setTimeout(r,ms));while(document.documentElement.dataset.motion==='off')await new Promise(r=>setTimeout(r,300))}; /* 움직임 끄기 동안은 타이핑을 멈춘 채 기다린다 */
 const run=async()=>{
   if(reduce){lines=seq.flatMap(([c,o])=>[c,...o]);render();return}
   for(let k=0;;k=(k+1)%seq.length){
@@ -532,11 +652,33 @@ const run=async()=>{
   }
 };
 run();
+
+/* 떠 있는 버튼: 움직임 끄기 · 맨 위로 (2026-12-22)
+   끄기 상태는 html[data-motion=off] + localStorage 'motion'. CSS 애니메이션은 CSS가, SVG 패킷(SMIL)은 여기서,
+   별자리(js/constellation.js)·카드 자동 전환(js/card-deck.js)·콘솔 타이핑(위 wait)은 각자 이 속성을 보고 멈춘다. */
+{
+  const root=document.documentElement,fab=$('#fab'),fm=$('#fabMotion');
+  const svgs=()=>document.querySelectorAll('svg');
+  const apply=(off,tell)=>{
+    if(off)root.dataset.motion='off';else delete root.dataset.motion;
+    fm.setAttribute('aria-pressed',String(off));
+    const t=off?'움직임 켜기':'움직임 끄기';fm.setAttribute('aria-label',t);fm.title=t;
+    svgs().forEach(s=>{if(s.pauseAnimations)off?s.pauseAnimations():s.unpauseAnimations()});
+    try{localStorage.setItem('motion',off?'off':'on')}catch(_){}
+    if(tell)say(off?'움직임을 껐습니다':'움직임을 다시 켰습니다');
+  };
+  fm.addEventListener('click',()=>apply(root.dataset.motion!=='off',true));
+  apply(root.dataset.motion==='off',false);
+  $('#fabTop').addEventListener('click',()=>{scrollTo({top:0,behavior:(reduce||root.dataset.motion==='off')?'auto':'smooth'});$('.logo').focus({preventScroll:true})});
+  const sc=()=>fab.classList.toggle('sc',scrollY>480);
+  addEventListener('scroll',sc,{passive:true});sc();
+}
 }
 </script>
 <script src="js/topology-data.js"></script>
 <script src="js/modal.js"></script>
-<script src="js/signal.js"></script>
+<script src="js/shots.js"></script>
+<script src="js/card-deck.js"></script>
 <script src="js/backbone.js"></script>
 <script src="js/constellation.js"></script>
 <script src="js/theme.js"></script>

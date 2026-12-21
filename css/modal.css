@@ -260,3 +260,10 @@
   .pm-zoom{bottom:76px}
 }
 @media (prefers-reduced-motion:reduce){.pm-tabs button,.pm-th,.pm-dnav{transition:none}.pm-bg,.pm-box,.pm-svg.boot .lk,.pm-svg.boot .nd{animation:none!important}.pm-svg.boot .lk{stroke-dashoffset:0}.pm-svg.boot .nd{opacity:1}.lk.vpn{animation:none}.pm-panel{transition:none}}
+
+/* 스크린샷 모달 (js/shots.js) — 리눅스 관리 센터의 웹 · TUI 화면. 머리글·닫기·배경은 위의 .pm-* 공용 */
+.shm-box{grid-template-rows:auto minmax(0,1fr) auto;height:auto;max-height:100%}
+.shm-stage{display:grid;place-items:center;min-height:0;padding:clamp(10px,2vw,24px);background:var(--bg);overflow:auto}
+.shm-stage img{display:block;max-width:100%;max-height:calc(100dvh - 200px);height:auto;border:1px solid var(--line);border-radius:4px;box-shadow:0 20px 50px -24px rgba(0,0,0,.7)}
+.shm-cap{margin:0;padding:10px 20px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+@media (max-width:900px){.shm-box{height:100%}.shm-stage img{max-height:none}}

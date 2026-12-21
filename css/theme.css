@@ -17,15 +17,16 @@
 .theme-anim,.theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:background-color .35s,border-color .35s,color .35s,fill .35s,stroke .35s!important}
 
 /* ── 라이트 토큰 (그래파이트 모노 + 시안 포인트: 밝은 회색 바탕 · 진한 무채색 버튼 · 시안은 꼭 필요한 곳만) ── */
-:root[data-theme=light]{color-scheme:light;--bg:#F7F7F8;--bg2:#EFEFF1;--sf:#FFFFFF;--line:#CFD2D8;--ink:#18191C;--ink2:#2E3036;--mut:#62666E;--dim:#7A7E86;--pri:#0E7C93;--ok:#047857;--warn:#B45309;--bad:#DC2626;--con:#F1F2F4;--btn:#18191C;--btn-ink:#FFFFFF}
+:root[data-theme=light]{color-scheme:light;--bg:#F7F7F8;--bg2:#EFEFF1;--sf:#FFFFFF;--line:#BEC2CA;--ink:#18191C;--ink2:#2E3036;--mut:#62666E;--dim:#7A7E86;--pri:#0E7C93;--ok:#047857;--warn:#B45309;--bad:#DC2626;--con:#F1F2F4;--btn:#18191C;--btn-ink:#FFFFFF}
 
 /* ── index.html ── */
-:root[data-theme=light] .hd{background:rgba(247,247,248,.82)}
+:root[data-theme=light] .hd{background:rgba(218,220,225,.92);border-bottom-color:#B4B8C0;box-shadow:0 6px 18px -12px rgba(20,21,24,.35)} /* 2026-12-22: 라이트 상단 바를 배경보다 진하게, 히어로와 구분되게 그림자 */
 :root[data-theme=light] .btn.pri:hover{box-shadow:0 8px 24px -10px rgba(20,21,24,.45)}
 :root[data-theme=light] .rip{background:rgba(14,124,147,.25)}
 :root[data-theme=light] .btn.pri .rip{background:rgba(255,255,255,.45)}
 :root[data-theme=light] .hero{background:radial-gradient(900px 500px at 85% 10%,rgba(20,21,24,.025),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
-:root[data-theme=light] .hero::before,:root[data-theme=light] .ph::before{opacity:.4}
+:root[data-theme=light] .ph::before{opacity:.4}
+:root[data-theme=light] .hgrid::before{opacity:.85}
 :root[data-theme=light] .pm-stage::before{opacity:.3}
 :root[data-theme=light] .st{border-color:rgba(4,120,87,.35);background:rgba(4,120,87,.07)}
 :root[data-theme=light] .note{color:var(--dim)}
@@ -125,3 +126,6 @@
   :root[data-theme=light] .pm-panel{background:#FFFFFF;box-shadow:0 -20px 60px -24px rgba(20,21,24,.35)}
   :root[data-theme=light] .pm-grab::before{background:#D4D6DA}
 }
+
+/* 2026-12-22: 라이트 모달 머리글을 본문과 구분 (옅은 회색 바탕 + 진한 아래 선) */
+:root[data-theme=light] .pm-hd{background:#E9EAED;border-bottom-color:#B4B8C0}

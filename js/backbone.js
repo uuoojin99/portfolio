@@ -27,6 +27,8 @@
     bb.style.left=x+'px';bb.style.top=top+'px';bb.style.height=len+'px';
     bb.classList.toggle('on',cl>=40);
     for(const o of ports){
+      /* 접혀 있는 카드(더보기)는 포트를 숨긴다. 펼치면 body 크기가 바뀌어 다시 계산된다 */
+      const hid=!o.el.offsetParent;o.p.hidden=o.b.hidden=hid;if(hid)continue;
       /* 제목은 글자 가운데, 카드는 위쪽 테두리에서 조금 아래 */
       o.y=Math.round(absTop(o.el)-top+(o.el.matches('h2')?o.el.offsetHeight/2:28));
       o.p.style.top=o.y+'px';o.b.style.top=o.y+'px';o.b.style.width=Math.max(cl-x-20,0)+'px';

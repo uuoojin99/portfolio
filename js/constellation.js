@@ -39,11 +39,11 @@
     draw();raf=requestAnimationFrame(step);
   };
   const stop=()=>{cancelAnimationFrame(raf);raf=0};
-  const start=()=>{stop();still=mqMotion.matches||mqSmall.matches;if(still||document.hidden)draw();else raf=requestAnimationFrame(step)};
+  const start=()=>{stop();still=mqMotion.matches||mqSmall.matches||root.dataset.motion==='off';if(still||document.hidden)draw();else raf=requestAnimationFrame(step)};
   let rt=0;
   addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build();start()},150)});
   document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
   mqMotion.addEventListener('change',start);mqSmall.addEventListener('change',start);
-  new MutationObserver(()=>{readColors();if(!raf)draw()}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(()=>{readColors();start()}).observe(root,{attributes:true,attributeFilter:['data-theme','data-motion']}); /* 테마 색 다시 읽기, 떠 있는 버튼의 움직임 끄기(data-motion=off)면 정지 화면 */
   readColors();build();start();
 })();
