@@ -9,8 +9,9 @@
   const mobile = () => matchMedia('(max-width: 900px)').matches;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const KIND = { pc: 'PC', l2: 'L2 SW', l3: 'L3 SW', router: 'Router', server: 'Server', cloud: 'Cloud', dc: 'DC' };
-  const SIZE = { pc: [60, 30], l2: [66, 30], l3: [100, 34], router: [80, 34], server: [92, 32], cloud: [112, 34], dc: [118, 36] };
+  const KIND = { pc: 'PC', admin: '관리 PC', l2: 'L2 SW', l3: 'L3 SW', router: 'Router', server: 'Server', web: 'Web Server', file: 'File Server', backup: 'Backup Server', cloud: 'Cloud', dc: 'DC', policy: '정책', shield: '보안 점검', script: '자동화', audit: '취약점 분석' };
+  const { ICON, dev, chips, sync } = window.TOPO_ICONS; // 장비 그림 (js/topo-icons.js)
+  const pic = (type) => `<svg class="tico" viewBox="-27 -22 54 44" aria-hidden="true">${ICON[type] || ICON.server}</svg>`;
 
   // ---------- 모달 뼈대 ----------
   const root = document.createElement('div');
@@ -102,26 +103,33 @@
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const byId = (id) => P.nodes.find((n) => n.id === id);
   const key = (a, b) => [a, b].sort().join('|');
-  const neighbors = (id) => P.links.filter((l) => l[0] === id || l[1] === id).map((l) => (l[0] === id ? l[1] : l[0]));
+  // 연결된 장비 + related(선으로 잇지 않은 관련 장비, 양쪽에서 모두 보임)
+  const neighbors = (id) => [...new Set([...P.links.filter((l) => l[0] === id || l[1] === id).map((l) => (l[0] === id ? l[1] : l[0])), ...(byId(id).related || []), ...P.nodes.filter((n) => (n.related || []).includes(id)).map((n) => n.id)])];
 
   function build() {
     svg.innerHTML = ''; nodeEl = {}; linkEl = {}; labelEl = {};
     vb = homeVB(); setVB();
     const gz = el('g', {}, svg);
-    P.zones.forEach((z) => { const g = el('g', { class: 'z' + (z.dashed ? ' dash' : '') + (z.sub ? ' sub' : '') }, gz); el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 4 }, g); el('text', { x: z.x + 14, y: z.y + 20 }, g).textContent = z.label; });
+    P.zones.forEach((z) => { const g = el('g', { class: 'z' + (z.dashed ? ' dash' : '') + (z.sub ? ' sub' : '') + (z.ha ? ' ha' : '') }, gz); el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 4 }, g); el('text', { x: z.x + 14, y: z.y + 20 }, g).textContent = z.label; });
     const gl = el('g', {}, svg);
-    P.links.forEach(([a, b, kind = '', label]) => {
+    // 다섯째 값 opt: { d: 선 경로, lx·ly·an: 글자 자리, sx·sy: 복제 표시 자리 }
+    P.links.forEach(([a, b, kind = '', label, opt]) => {
       const A = byId(a), B = byId(b);
       let d;
-      if (kind === 'vpn') d = `M${A.x} ${A.y + 20} C ${A.x + 60} ${A.y + 80}, ${B.x - 60} ${B.y + 80}, ${B.x} ${B.y + 20}`;
-      else if (kind === 'repl' && Math.abs(A.x - B.x) > 300) d = `M${A.x} ${A.y - 18} C ${A.x + 120} ${A.y - 110}, ${B.x - 160} ${B.y - 90}, ${B.x - 60} ${B.y - 10}`;
+      if (opt && opt.d) d = opt.d;
+      else if (kind === 'vpn') d = `M${A.x + 16} ${A.y + 10} C ${A.x + 60} ${A.y + 90}, ${B.x - 60} ${B.y + 90}, ${B.x - 16} ${B.y + 10}`;
       else d = `M${A.x} ${A.y} L${B.x} ${B.y}`;
       const p = el('path', { d, class: 'lk ' + kind }, gl);
       linkEl[key(a, b)] = p;
-      if (label) {
+      if (opt) { // 글자와 복제 표시를 한 묶음으로: 강조·흐림이 함께 적용된다
+        const g = el('g', { class: 'll' }, gl);
+        if (label) el('text', { x: opt.lx, y: opt.ly, 'text-anchor': opt.an || 'start' }, g).textContent = label;
+        if (opt.sx) g.insertAdjacentHTML('beforeend', sync(opt.sx, opt.sy));
+        labelEl[key(a, b)] = g;
+      } else if (label) {
         const t = el('text', { class: 'll' + (kind === 'vpn' ? ' vpn' : '') }, gl);
         const len = p.getTotalLength(), pt = p.getPointAtLength(len / 2);
-        t.setAttribute('x', pt.x + (kind === 'ether' ? -8 : 6)); t.setAttribute('y', pt.y + (kind === 'vpn' ? 16 : -6));
+        t.setAttribute('x', pt.x + (kind === 'ether' ? -8 : 6)); t.setAttribute('y', pt.y + (kind === 'vpn' ? 18 : -6));
         if (kind === 'vpn') t.setAttribute('text-anchor', 'middle');
         if (kind === 'ether') t.setAttribute('text-anchor', 'end');
         t.textContent = label; labelEl[key(a, b)] = t;
@@ -129,15 +137,16 @@
     });
     const gn = el('g', { id: 'pmNodes' }, svg);
     P.nodes.forEach((n, i) => {
-      const [w0, h] = SIZE[n.type] || [90, 30];
-      const w = Math.max(w0, Math.round([...n.label].reduce((s, c) => s + (c.charCodeAt(0) > 0x1100 ? 12 : 7.3), 0) + 30));
       const g = el('g', { class: 'nd', tabindex: 0, role: 'button', 'aria-label': `${n.label}, ${n.role}`, 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, gn);
       g.style.animationDelay = (i * 18) + 'ms';
-      el('rect', { class: 'hit', x: -Math.max(w, 44) / 2 - 4, y: -Math.max(h, 44) / 2, width: Math.max(w, 44) + 8, height: Math.max(h, 44) }, g);
-      el('rect', { class: 'bx', x: -w / 2, y: -h / 2, width: w, height: h, rx: 3 }, g);
-      el('circle', { class: 'led', cx: -w / 2 + 10, cy: 0, r: 3.2 }, g);
-      const t = el('text', { class: 'tx', x: 5, y: 4, 'text-anchor': 'middle' }, g); t.textContent = n.label;
-      if ((n.type === 'l3' || n.type === 'router' || n.type === 'dc') && n.label !== KIND[n.type]) { const ty = el('text', { class: 'ty', x: 0, y: h / 2 + 12, 'text-anchor': 'middle' }, g); ty.textContent = KIND[n.type]; }
+      // 장비 그림 + 아래 이름 (+ 서비스 줄 n.svc). hit은 누르는 영역이자 포커스 테두리
+      const ch = n.svc ? chips(n.svc, 42) : null;
+      const w = Math.max(56, ch ? ch.w : 0, [...n.label].reduce((s, c) => s + (c.charCodeAt(0) > 0x1100 ? 12 : 7.3), 0)) + 8;
+      el('rect', { class: 'hit', x: -w / 2, y: -24, width: w, height: ch ? 94 : 64, rx: 4 }, g);
+      g.insertAdjacentHTML('beforeend', dev(n.type));
+      el('circle', { class: 'led', cx: -25, cy: n.type === 'l2' ? -8 : -18, r: 3 }, g);
+      const t = el('text', { class: 'tx', x: 0, y: 35, 'text-anchor': 'middle' }, g); t.textContent = n.label;
+      if (ch) g.insertAdjacentHTML('beforeend', ch.html);
       nodeEl[n.id] = g;
     });
     el('g', { id: 'pmFx' }, svg);
@@ -187,7 +196,7 @@
     links.forEach((k) => { linkEl[k] && linkEl[k].classList.add('on'); labelEl[k] && labelEl[k].classList.add('on'); });
   };
   const neighborhood = (id) => { const nb = neighbors(id); focusSet([id, ...nb], nb.map((b) => key(id, b))); };
-  const clearHl = () => svg.querySelectorAll('.lk.hl,.lk.bad,.lk.good').forEach((l) => l.classList.remove('hl', 'bad', 'good'));
+  const clearHl = () => svg.querySelectorAll('.lk.hl,.lk.bad,.lk.good,.ll.bad,.ll.good').forEach((l) => l.classList.remove('hl', 'bad', 'good'));
   const clearStates = () => Object.values(nodeEl).forEach((g) => g.classList.remove('down', 'warn', 'ok'));
 
   // ---------- 패널 ----------
@@ -203,11 +212,11 @@
       <h3>${esc(P.title)}</h3>
       <p class="pm-role">${esc(P.summary)}</p>
       <ul class="pm-facts">${P.facts.map(([k, v]) => `<li>${esc(k)}<b>${esc(v)}</b></li>`).join('')}</ul>
-      <p class="pm-tip">토폴로지에서 장비를 누르면 역할, 주소, 적용 기술, 설정이 여기에 표시됩니다. 위쪽 ▶ 버튼으로 시나리오를 재생해 보세요.</p>
+      <p class="pm-tip">${esc(P.tip || '토폴로지에서 장비를 누르면 역할, 주소, 적용 기술, 설정이 여기에 표시됩니다. 위쪽 ▶ 버튼으로 시나리오를 재생해 보세요.')}</p>
       <div class="pm-sec"><h4>범례</h4><ul class="pm-legend">
-        <li><i></i>연결</li><li class="t"><i></i>트렁크</li><li class="e"><i></i>EtherChannel</li><li class="w"><i></i>WAN</li>
-        ${cur === 'network' ? '<li class="v"><i></i>IPsec VPN 터널</li>' : '<li class="r"><i></i>DC 복제</li>'}
-      </ul></div>`;
+        ${P.legend.map(([c, t]) => `<li class="${c}"><i></i>${esc(t)}</li>`).join('')}
+      </ul>
+      <ul class="pm-pics">${[...new Set(P.nodes.map((n) => n.type))].map((t) => `<li>${pic(t)}${esc(KIND[t] || '')}</li>`).join('')}</ul></div>`;
   }
 
   function showNode(id, { focus = false } = {}) {
@@ -218,7 +227,7 @@
     setGrab(n.label);
     const nb = neighbors(id);
     body.innerHTML = `
-      <h3><span class="led" aria-hidden="true"></span>${esc(n.label)}</h3>
+      <h3>${pic(n.type)}${esc(n.label)}</h3>
       <span class="pm-kind">${esc(KIND[n.type] || '')}</span>
       <p class="pm-role">${esc(n.role)}</p>
       ${n.ip.length ? `<div class="pm-sec"><h4>주소 · 인터페이스</h4><ul class="pm-ips">${n.ip.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
@@ -301,25 +310,30 @@
       focusSet([...new Set(all)], scen.runs.flatMap((r) => r.path.slice(1).map((p, i) => key(r.path[i], p))));
       for (const r of scen.runs) { if (my !== runId) return; await packet(r, my); await wait(300); }
     } else {
-      step = 0; renderSteps(); openSheet(); runStep(0);
+      step = 0; renderSteps(); openSheet(); runStep(0, true);
     }
   }
 
   function renderSteps() {
-    body.innerHTML = `<h3>▶ ${esc(scen.label)}</h3><p class="pm-role">발표 자료의 ${scen.id === 'repl' ? '구성' : '트러블슈팅'} 내용을 단계별로 재현합니다.</p>
+    body.innerHTML = `<h3>▶ ${esc(scen.label)}</h3><p class="pm-role">발표 자료의 ${esc(scen.from || '트러블슈팅')} 내용을 단계별로 재현합니다.</p>
       <div class="pm-sec"><ol class="pm-steps">${scen.steps.map((s, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}">${esc(s.text)}</li>`).join('')}</ol>
       <div class="pm-act"><button class="pm-btn" type="button" data-step="${step - 1}" ${step === 0 ? 'disabled' : ''}>← 이전</button><button class="pm-btn pri" type="button" data-step="${step + 1}" ${step >= scen.steps.length - 1 ? 'disabled' : ''}>다음 단계 →</button></div></div>
       <div class="pm-act"><button class="pm-btn" type="button" data-summary>← 프로젝트 요약</button></div>`;
   }
 
-  async function runStep(i) {
+  // auto: 시나리오를 누르면 STEP_MS마다 다음 단계로, 마지막 단계에서 멈춤.
+  // 이전 · 다음 단계 버튼, 장비 선택, 탭 전환, 닫기는 runId를 바꾸므로 자동 진행이 끝난다. 동작 줄이기 · 움직임 끄기에서는 직접 넘긴다.
+  const STEP_MS = 1500;
+  const still = () => reduce || document.documentElement.dataset.motion === 'off';
+  async function runStep(i, auto) {
     if (!scen || i < 0 || i >= scen.steps.length) return;
     step = i; renderSteps();
     const s = scen.steps[i], my = ++runId;
+    if (auto && !still() && i < scen.steps.length - 1) setTimeout(() => { if (my === runId && !still()) runStep(i + 1, true); }, STEP_MS);
     clearHl(); clearStates(); $('pmFx').innerHTML = '';
     Object.entries(s.state || {}).forEach(([id, st]) => nodeEl[id].classList.add(st));
     const ids = Object.keys(s.state || {});
-    Object.entries(s.links || {}).forEach(([k, st]) => { const kk = key(...splitKey(k)); linkEl[kk] && linkEl[kk].classList.add(st); });
+    Object.entries(s.links || {}).forEach(([k, st]) => { const kk = key(...splitKey(k)); linkEl[kk] && linkEl[kk].classList.add(st); labelEl[kk] && labelEl[kk].classList.add(st); });
     const pk = s.packet ? s.packet.path : [];
     focusSet([...new Set([...ids, ...pk])], [...Object.keys(s.links || {}).map((k) => key(...splitKey(k))), ...pk.slice(1).map((p, j) => key(pk[j], p))]);
     lines.push(''); say(s.log, my);

@@ -1,0 +1,64 @@
+/* 히어로 오른쪽 기술 패널 (2026-12-22, js/hero-panel.js). 토폴로지 배경(--st)만 라이트 색을 theme.css에서 덮어쓰고, 터미널도 라이트에서는 한 단계 연한 청회색을 쓴다. 장비 그림 색은 css/modal.css의 "장비 그림" */
+.hp{--mono:'JetBrains Mono','Pretendard Variable',Pretendard,ui-monospace,monospace;--hbad:var(--bad,#F87171);display:flex;flex-direction:column}
+.hp button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+.hp button:focus-visible{outline:2px solid var(--pri);outline-offset:-3px}
+.hp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:var(--lw) solid var(--line)}
+.hp-tabs button{padding:0 4px;font-size:15px;font-weight:600;color:var(--mut);white-space:nowrap;transition:color .2s,box-shadow .2s}
+.hp-tabs button:hover{color:var(--ink)}
+.hp-tabs button[aria-selected=true]{color:var(--pri);box-shadow:inset 0 -2px var(--pri)}
+.hp{--st:#171C23;--std:rgba(150,185,215,.13);--stg:rgba(43,196,224,.1)}
+.hp-body{flex:1;display:flex;flex-direction:column}
+/* 토폴로지 배경: 도트 + 가운데 옅은 시안 빛 */
+.hp-stage{flex:1;display:flex;background:radial-gradient(ellipse 62% 70% at 50% 46%,var(--stg),transparent),radial-gradient(circle,var(--std) 1.1px,transparent 1.6px) 50% 50%/18px 18px,var(--st)}
+.hp-svg{display:block;width:100%;max-width:580px;height:auto;margin:auto;padding:16px 8px 12px}
+.hp-lk{fill:none;stroke:color-mix(in srgb,var(--mut) 55%,transparent);stroke-width:1.6}
+.hp-lk.ether{stroke-width:4}
+.hp-lk.dash,.hp-lk.repl{stroke-dasharray:4 5}
+.hp-lk.vpn{stroke:var(--warn);stroke-dasharray:5 5;opacity:.7}
+.hp-lk.on{stroke:var(--pri);stroke-width:2.6}
+.hp-lk.ether.on{stroke-width:5}
+.hp-lk.vpn.on{stroke:var(--warn);opacity:1;animation:dash 1.2s linear infinite}
+.hp-lk.bad{stroke:var(--hbad);stroke-dasharray:4 5}
+.hp-x{fill:none;stroke:var(--hbad);stroke-width:3;stroke-linecap:round}
+.hp-nd{cursor:pointer}
+.hit{fill:transparent;stroke:none} /* 그림과 글자를 모두 덮는 누르는 자리 */
+.hp-nd.down .dv{opacity:.55}
+/* 지금 고른 기술에 쓰이지 않는 장비는 색을 가라앉혀 쓰인 장비가 도드라지게 */
+.hp-nd:not(.on,.down) .dev{filter:saturate(.4)}
+.hp-nd:hover .dev{filter:none}
+.hp-svg text{paint-order:stroke;stroke:var(--st);stroke-width:4px;stroke-linejoin:round}
+.hp-nd .nm{fill:var(--ink);font:600 12px var(--mono)}
+.hp-nd .sb{fill:var(--mut);font:11.5px var(--mono)}
+.hp-nd.down .sb{fill:var(--hbad)}
+.hp-tag{fill:var(--pri);font:600 12px var(--mono)}
+/* 기술 두 줄: 첫 줄에 항목을 가로로, 둘째 줄에 고른 항목의 설명 (2026-12-22 사용자 요청). 3~4개여도 높이가 같다 */
+.hp-tech{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:var(--lw) solid var(--line)}
+.hp-tech button{min-height:36px;padding:0 4px;font-size:14.5px;font-weight:600;white-space:nowrap;border-left:1px solid var(--line);transition:background .2s,color .2s}
+.hp-tech button:first-child{border-left:0}
+.hp-tech button:hover{background:color-mix(in srgb,var(--pri) 5%,transparent)}
+.hp-tech button[aria-pressed=true]{background:color-mix(in srgb,var(--pri) 13%,transparent);box-shadow:inset 0 3px var(--pri);color:var(--pri)}
+.hp-desc{display:flex;align-items:center;height:32px;margin:0;padding:0 20px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--pri) 5%,transparent);font-size:14.5px;line-height:1.3;color:var(--ink)}
+/* 터미널 창: 다크는 거의 검정, 라이트는 연한 청회색(theme.css). 제목 줄에는 접속한 장비 이름 */
+.hp-term{--tb:#0C1016;--th1:#1D232C;--th2:#2C3440;--tt:#9AA7B7;--pri:#4FD1E8;--ok:#4ADE80;--hbad:#F87171;--mut:#8B98A8;--ink:#E4EAF1;background:var(--tb);border-top:var(--lw) solid var(--line)}
+.hp-bar{position:relative;display:flex;align-items:center;gap:7px;height:30px;padding:0 14px;background:var(--th1);border-bottom:1px solid var(--th2)}
+.hp-bar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}
+.hp-bar i:nth-child(2){background:#FEBC2E}.hp-bar i:nth-child(3){background:#28C840}
+.hp-ttl{position:absolute;inset:0 70px;display:grid;place-items:center;font:12px var(--mono);color:var(--tt);white-space:nowrap}
+.hp-con{height:144px;padding:11px 16px;color:var(--ink);font:12.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+.hp-con .p{color:var(--pri)}.hp-con .g{color:var(--ok)}.hp-con .r{color:var(--hbad)}.hp-con .n{color:var(--mut)}
+.hp-cur{display:inline-block;width:7px;height:14px;background:var(--ink);vertical-align:-2px;animation:hpBlink 1.1s steps(1) infinite}
+@keyframes hpBlink{50%{opacity:0}}
+/* 패널 밖 오른쪽 아래의 작은 버튼: 프로젝트 섹션으로 내려가기 (모양은 index.html의 .btn). 왼쪽 소개 칸은 패널 높이에 맞는다 */
+.hp-more{grid-column:-2/-1;justify-self:end;margin:0}
+.hp-go{min-height:40px;padding:0 14px;font-size:14px}
+.hp-go span[aria-hidden]{transition:transform .2s}
+.hp-go:hover span[aria-hidden]{transform:translateY(3px)}
+@media(pointer:coarse){.hp-go,.hp-tech button{min-height:44px}}
+@media(max-width:900px){.hp-more{margin-top:-14px}}
+@media(max-width:520px){
+  .hp-nd .nm,.hp-tag{font-size:14px}.hp-nd .sb{font-size:13px}
+  .hp-tech button{font-size:13.5px}.hp-desc{font-size:14px}
+  .hp-con{height:142px;padding-inline:12px;font-size:12px}
+}
+/* 움직임 끄기: 출발 전에 멈춘 패킷이 왼쪽 위에 남지 않게 숨긴다 */
+html[data-motion=off] :is(.hp-svg,.mt) .pk{display:none}

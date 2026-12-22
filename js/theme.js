@@ -25,7 +25,7 @@
     sync();
   };
 
-  if (!root.dataset.theme) root.dataset.theme = stored() || 'dark'; // 첫 방문은 다크 모드
+  if (!root.dataset.theme) root.dataset.theme = stored() || 'light'; // 첫 방문은 라이트 모드 (2026-12-22)
   sync();
 
   if (tg) tg.addEventListener('click', () => {

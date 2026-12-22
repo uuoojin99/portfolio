@@ -4,7 +4,7 @@
 
 /* ── 전환 버튼 (다크·라이트 공통) ── */
 .hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tg{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:4px;border:1px solid var(--line);background:var(--sf);color:var(--mut);cursor:pointer;transition:border-color .2s,color .2s}
+.tg{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:4px;border:var(--lw) solid var(--line);background:var(--sf);color:var(--mut);cursor:pointer;transition:border-color .2s,color .2s}
 .tg:hover{border-color:var(--pri);color:var(--pri)}
 .tg:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
 .tg svg{width:20px;height:20px}
@@ -17,10 +17,10 @@
 .theme-anim,.theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:background-color .35s,border-color .35s,color .35s,fill .35s,stroke .35s!important}
 
 /* ── 라이트 토큰 (그래파이트 모노 + 시안 포인트: 밝은 회색 바탕 · 진한 무채색 버튼 · 시안은 꼭 필요한 곳만) ── */
-:root[data-theme=light]{color-scheme:light;--bg:#F7F7F8;--bg2:#EFEFF1;--sf:#FFFFFF;--line:#BEC2CA;--ink:#18191C;--ink2:#2E3036;--mut:#62666E;--dim:#7A7E86;--pri:#0E7C93;--ok:#047857;--warn:#B45309;--bad:#DC2626;--con:#F1F2F4;--btn:#18191C;--btn-ink:#FFFFFF}
+:root[data-theme=light]{color-scheme:light;--bg:#F7F7F8;--bg2:#EFEFF1;--sf:#FFFFFF;--line:#9DA2AD;--lw:2px;--grid:#BEC2CA;--ink:#18191C;--ink2:#2E3036;--mut:#62666E;--dim:#7A7E86;--pri:#0E7C93;--ok:#047857;--warn:#B45309;--bad:#DC2626;--con:#F1F2F4;--btn:#18191C;--btn-ink:#FFFFFF}
 
 /* ── index.html ── */
-:root[data-theme=light] .hd{background:rgba(218,220,225,.92);border-bottom-color:#B4B8C0;box-shadow:0 6px 18px -12px rgba(20,21,24,.35)} /* 2026-12-22: 라이트 상단 바를 배경보다 진하게, 히어로와 구분되게 그림자 */
+:root[data-theme=light] .hd{background:rgba(218,220,225,.92);border-bottom-color:#8F95A1;box-shadow:0 6px 18px -12px rgba(20,21,24,.35)} /* 2026-12-22: 라이트 상단 바를 배경보다 진하게, 히어로와 구분되게 그림자 */
 :root[data-theme=light] .btn.pri:hover{box-shadow:0 8px 24px -10px rgba(20,21,24,.45)}
 :root[data-theme=light] .rip{background:rgba(14,124,147,.25)}
 :root[data-theme=light] .btn.pri .rip{background:rgba(255,255,255,.45)}
@@ -81,26 +81,23 @@
 :root[data-theme=light] .pm-stage{background:radial-gradient(700px 400px at 60% 30%,rgba(20,21,24,.02),transparent 60%)}
 
 :root[data-theme=light] .pm-zoom button{background:rgba(255,255,255,.92)}
-:root[data-theme=light] .z rect{fill:rgba(232,233,236,.45);stroke:#D6D8DC}
+:root[data-theme=light] .z rect{fill:rgba(232,233,236,.45);stroke:#A9AEB8}
 :root[data-theme=light] .z.dash rect{fill:none}
 :root[data-theme=light] .z.sub rect{fill:rgba(180,83,9,.04);stroke:rgba(180,83,9,.4)}
-:root[data-theme=light] .z text,:root[data-theme=light] .nd .ty{fill:var(--dim)}
+:root[data-theme=light] .z text{fill:var(--dim)}
+:root[data-theme=light] .z.ha rect{fill:rgba(4,120,87,.05);stroke:rgba(4,120,87,.45)}
+:root[data-theme=light] .z.ha text{fill:var(--ok)}
 :root[data-theme=light] .lk{stroke:#B3B7BE}
 :root[data-theme=light] .lk.trunk{stroke:#C2C5CB}
 :root[data-theme=light] .lk.wan{stroke:#B07A86}
 :root[data-theme=light] .lk.ether{stroke:#9298A3}
 :root[data-theme=light] .lk.vpn{stroke:var(--warn)}
-:root[data-theme=light] .lk.repl,:root[data-theme=light] .lk.good{stroke:var(--ok)}
+:root[data-theme=light] .lk.svcl{stroke:#9298A3}
+:root[data-theme=light] .lk.repl,:root[data-theme=light] .lk.stby,:root[data-theme=light] .lk.good{stroke:var(--ok)}
 :root[data-theme=light] .lk.hl{stroke:var(--pri)}
 :root[data-theme=light] .ll{fill:var(--mut)}
-:root[data-theme=light] .nd .bx{fill:#FFFFFF;stroke:#B3B7BE}
-:root[data-theme=light] .nd:hover .bx,:root[data-theme=light] .nd:focus-visible .bx{stroke:var(--pri);fill:#EEF5F7}
-:root[data-theme=light] .nd.sel .bx{stroke:var(--pri);fill:rgba(14,124,147,.12)}
-:root[data-theme=light] .nd.down .bx{stroke:var(--bad);fill:rgba(220,38,38,.08)}
 :root[data-theme=light] .nd.down .led,:root[data-theme=light] .pk.x{fill:var(--bad)}
 :root[data-theme=light] .pk.x{filter:drop-shadow(0 0 4px var(--bad))}
-:root[data-theme=light] .nd.warn .bx{stroke:var(--warn);fill:rgba(180,83,9,.08)}
-:root[data-theme=light] .nd.ok .bx{stroke:var(--ok);fill:rgba(4,120,87,.08)}
 :root[data-theme=light] .lk.bad{stroke:var(--bad)}
 :root[data-theme=light] .boom{stroke:var(--bad)}
 :root[data-theme=light] .boom-t{fill:var(--bad)}
@@ -115,7 +112,7 @@
 :root[data-theme=light] .pm-legend .w i{border-top-color:#B07A86}
 :root[data-theme=light] .pm-legend .v i{border-top-color:var(--warn)}
 :root[data-theme=light] .pm-legend .e i{border-top-color:#9298A3}
-:root[data-theme=light] .pm-legend .r i{border-top-color:var(--ok)}
+:root[data-theme=light] .pm-legend .b i,:root[data-theme=light] .pm-legend .r i{border-top-color:var(--ok)}
 :root[data-theme=light] .pm-tip{background:rgba(14,124,147,.07);border-color:rgba(14,124,147,.25)}
 :root[data-theme=light] .pm-steps li.now{background:rgba(14,124,147,.06)}
 :root[data-theme=light] .pm-steps li.done::before{border-color:rgba(4,120,87,.5)}
@@ -127,4 +124,14 @@
 }
 
 /* 2026-12-22: 라이트 모달 머리글을 본문과 구분 (옅은 회색 바탕 + 진한 아래 선) */
-:root[data-theme=light] .pm-hd{background:#E9EAED;border-bottom-color:#B4B8C0}
+:root[data-theme=light] .pm-hd{background:#E9EAED;border-bottom-color:#8F95A1}
+
+/* 2026-12-22: 히어로 기술 패널의 토폴로지 배경 (css/hero-panel.css) */
+:root[data-theme=light] .hp{--st:#E9EFF5;--std:rgba(70,100,130,.3);--stg:rgba(255,255,255,.6)}
+:root[data-theme=light] .hp-term{--tb:#344152;--th1:#435265;--th2:#536378;--tt:#D3DCE7;--pri:#7FDDF0;--ok:#7FE6A8;--hbad:#FFA3A3;--mut:#B9C5D3;--ink:#F1F5F9}
+
+/* 2026-12-22: 입체 장비 그림 (css/modal.css) 라이트 색 */
+:root[data-theme=light]{--met:#B4C1D1;--pap:#FFFFFF;--scr:#E6F2FA;--scl:#2F7FB0;--ring:#FFFFFF;--ifl:.32}
+
+/* 2026-12-22: 상단 도트 지도 (css/hero-bg.css) 라이트는 검정 점 */
+:root[data-theme=light] #hmapDots{fill:#000}

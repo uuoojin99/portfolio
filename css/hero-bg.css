@@ -11,7 +11,7 @@
   -webkit-mask-position:0 0,var(--tx,0px) var(--ty,0px);mask-position:0 0,var(--tx,0px) var(--ty,0px);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:source-out;mask-composite:subtract}
 .hgrid::before,.hgrid::after{content:"";position:absolute;inset:0;background-size:44px 44px}
-.hgrid::before{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%)}
+.hgrid::before{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 80%)}
 .hgrid::after{background-image:linear-gradient(var(--pri) 1px,transparent 1px),linear-gradient(90deg,var(--pri) 1px,transparent 1px);
   -webkit-mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent),radial-gradient(closest-side,#000,transparent);
   -webkit-mask-size:640px 480px,520px 400px;mask-size:640px 480px,520px 400px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
@@ -24,7 +24,9 @@
 @media(prefers-reduced-motion:reduce){.hgrid::after{animation:none!important;opacity:.35}}
 /* 도트 지도 + VPN 선 (js/hero-map.js) */
 .hmap{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.hmap circle{fill:var(--mut);opacity:.26}
+/* 도트는 <use>로 복제돼 CSS 규칙이 안쪽 circle에 닿지 않으므로 묶음에 색을 준다. 다크는 회색, 라이트는 theme.css에서 검정 */
+#hmapDots{fill:#747A84}
+.harc circle{fill:var(--mut);opacity:.26}
 .harc-ln{fill:none;stroke:var(--warn);stroke-width:1.4;stroke-dasharray:5 6;opacity:.55;animation:harcDash 1.6s linear infinite}
 .harc-pt .core{fill:var(--pri)}
 .harc-pt .ring{fill:none;stroke:var(--pri);stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:harcPing 2.6s ease-out infinite}
