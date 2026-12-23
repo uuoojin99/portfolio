@@ -1,4 +1,4 @@
-/* 히어로 오른쪽 기술 패널 (2026-12-22, js/hero-panel.js). 토폴로지 배경(--st)만 라이트 색을 theme.css에서 덮어쓰고, 터미널도 라이트에서는 한 단계 연한 청회색을 쓴다. 장비 그림 색은 css/modal.css의 "장비 그림" */
+/* 기술 패널 (2026-12-22, js/hero-panel.js). 2026-12-23부터 About 오른쪽에 있다. 토폴로지 배경(--st)만 라이트 색을 theme.css에서 덮어쓰고, 터미널도 라이트에서는 한 단계 연한 청회색을 쓴다. 장비 그림 색은 css/modal.css의 "장비 그림" */
 .hp{--mono:'JetBrains Mono','Pretendard Variable',Pretendard,ui-monospace,monospace;--hbad:var(--bad,#F87171);display:flex;flex-direction:column}
 .hp button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
 .hp button:focus-visible{outline:2px solid var(--pri);outline-offset:-3px}
@@ -48,13 +48,7 @@
 .hp-con .p{color:var(--pri)}.hp-con .g{color:var(--ok)}.hp-con .r{color:var(--hbad)}.hp-con .n{color:var(--mut)}
 .hp-cur{display:inline-block;width:7px;height:14px;background:var(--ink);vertical-align:-2px;animation:hpBlink 1.1s steps(1) infinite}
 @keyframes hpBlink{50%{opacity:0}}
-/* 패널 밖 오른쪽 아래의 작은 버튼: 프로젝트 섹션으로 내려가기 (모양은 index.html의 .btn). 왼쪽 소개 칸은 패널 높이에 맞는다 */
-.hp-more{grid-column:-2/-1;justify-self:end;margin:0}
-.hp-go{min-height:40px;padding:0 14px;font-size:14px}
-.hp-go span[aria-hidden]{transition:transform .2s}
-.hp-go:hover span[aria-hidden]{transform:translateY(3px)}
-@media(pointer:coarse){.hp-go,.hp-tech button{min-height:44px}}
-@media(max-width:900px){.hp-more{margin-top:-14px}}
+@media(pointer:coarse){.hp-tech button{min-height:44px}}
 @media(max-width:520px){
   .hp-nd .nm,.hp-tag{font-size:14px}.hp-nd .sb{font-size:13px}
   .hp-tech button{font-size:13.5px}.hp-desc{font-size:14px}

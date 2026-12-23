@@ -1,7 +1,7 @@
 /* 프로젝트 상세 페이지 공용 스타일 — index.html과 같은 디자인 토큰 (NOC 컨셉, 다크 고정) */
 :root{color-scheme:dark;--bg:#16181C;--bg2:#1A1C20;--sf:#1E2126;--line:rgba(255,255,255,.1);--lw:1px;--grid:var(--line);--ink:#EDEEF0;--mut:#9A9EA6;--dim:#787C84;--pri:#2BC4E0;--ok:#34D399;--warn:#FBBF24;--btn:#EDEEF0;--btn-ink:#16181C;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Pretendard Variable',Pretendard,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--pri);outline-offset:3px;border-radius:2px}
@@ -9,20 +9,10 @@ code{font-family:var(--mono);font-size:.9em;color:var(--pri);background:rgba(43,
 .wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
 
 /* 헤더 */
-.hd{position:sticky;top:0;z-index:40;background:rgba(22,24,28,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:var(--lw) solid var(--line)}
-.hd .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
-.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:4px;border:1px solid var(--pri);color:var(--pri);font:600 14px var(--mono)}
-.logo i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:led 2s infinite}
-@keyframes led{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%,100%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
-.nav{display:flex;gap:4px;flex-wrap:wrap}
-.nav a{position:relative;padding:10px 14px;font-size:15px;color:var(--mut);border-radius:4px;transition:color .2s}
-.nav a:hover,.nav a.on{color:var(--ink)}
-.nav a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--pri);box-shadow:0 0 10px var(--pri)}
-@media(max-width:600px){.hd .wrap{padding-block:8px}.nav a{padding:8px 10px;font-size:14px}}
+/* 상단바는 css/header.css (세 페이지 공용) */
 
 /* 상단 소개 */
-.ph{position:relative;padding:clamp(36px,6vw,72px) 0 clamp(32px,5vw,56px);background:radial-gradient(800px 420px at 85% 0%,rgba(255,255,255,.035),transparent 60%),linear-gradient(var(--bg),var(--bg2));border-bottom:var(--lw) solid var(--line)}
+.ph{position:relative;padding:calc(var(--hdh) + clamp(36px,6vw,72px)) 0 clamp(32px,5vw,56px);background:radial-gradient(800px 420px at 85% 0%,rgba(255,255,255,.035),transparent 60%),linear-gradient(var(--bg),var(--bg2));border-bottom:var(--lw) solid var(--line)}
 /* 상단 그리드·지도·VPN 선은 css/hero-bg.css + js/hero-map.js (메인 히어로와 같음, 2026-12-22) */
 .ph .wrap{position:relative}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--mut);font-size:15px}
@@ -42,7 +32,7 @@ code{font-family:var(--mono);font-size:.9em;color:var(--pri);background:rgba(43,
 
 /* 본문 레이아웃: 목차 + 내용 */
 .lay{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,56px);padding-block:clamp(32px,5vw,64px)}
-.toc{position:sticky;top:92px;align-self:start}
+.toc{position:sticky;top:96px;align-self:start}
 .toc p{margin:0 0 10px;font:12px var(--mono);color:var(--dim);letter-spacing:.04em}
 .toc ol{list-style:none;margin:0;padding:0;border-left:var(--lw) solid var(--line)}
 .toc a{display:flex;gap:10px;padding:7px 0 7px 14px;margin-left:calc(-1 * var(--lw));border-left:2px solid transparent;font-size:14px;color:var(--mut);transition:color .2s,border-color .2s}

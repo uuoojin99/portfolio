@@ -20,15 +20,12 @@
 :root[data-theme=light]{color-scheme:light;--bg:#F7F7F8;--bg2:#EFEFF1;--sf:#FFFFFF;--line:#9DA2AD;--lw:2px;--grid:#BEC2CA;--ink:#18191C;--ink2:#2E3036;--mut:#62666E;--dim:#7A7E86;--pri:#0E7C93;--ok:#047857;--warn:#B45309;--bad:#DC2626;--con:#F1F2F4;--btn:#18191C;--btn-ink:#FFFFFF}
 
 /* ── index.html ── */
-:root[data-theme=light] .hd{background:rgba(218,220,225,.92);border-bottom-color:#8F95A1;box-shadow:0 6px 18px -12px rgba(20,21,24,.35)} /* 2026-12-22: 라이트 상단 바를 배경보다 진하게, 히어로와 구분되게 그림자 */
 :root[data-theme=light] .btn.pri:hover{box-shadow:0 8px 24px -10px rgba(20,21,24,.45)}
 :root[data-theme=light] .rip{background:rgba(14,124,147,.25)}
 :root[data-theme=light] .btn.pri .rip{background:rgba(255,255,255,.45)}
 :root[data-theme=light] .hero{background:radial-gradient(900px 500px at 85% 10%,rgba(20,21,24,.025),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
 :root[data-theme=light] .hgrid::before{opacity:.85}
 :root[data-theme=light] .pm-stage::before{opacity:.3}
-:root[data-theme=light] .st{border-color:rgba(4,120,87,.35);background:rgba(4,120,87,.07)}
-:root[data-theme=light] .note{color:var(--dim)}
 :root[data-theme=light] .panel{background:linear-gradient(180deg,#FFFFFF,#FAFAFB);box-shadow:0 30px 70px -36px rgba(20,21,24,.35),0 0 0 1px rgba(14,124,147,.05) inset}
 :root[data-theme=light] .dots i,:root[data-theme=light] .pm-hd .dots i{background:#D4D6DA}
 :root[data-theme=light] .topo .nd rect{fill:#FFFFFF;stroke:#C2C5CB}

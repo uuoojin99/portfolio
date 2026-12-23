@@ -1,0 +1,6 @@
+/* 맨 위 배경: 광케이블 다발 (2026-12-23, index.html 전용). 그리는 것은 js/hero-fiber.js.
+   빛 덩어리 두 개(CSS)는 케이블이 퍼지는 왼쪽 아래 · 오른쪽 위에만 옅게 깐다. 색은 변수라 라이트 덮어쓰기가 필요 없다. */
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(38% 38% at 0% 60%,color-mix(in srgb,var(--pri) 15%,transparent),transparent),radial-gradient(38% 46% at 100% 20%,color-mix(in srgb,var(--pri) 15%,transparent),transparent)}
+.fib{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}

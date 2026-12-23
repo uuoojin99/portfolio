@@ -1,0 +1,32 @@
+/* 상단바 (2026-12-23, 세 페이지 공용): 화면에서 살짝 떠 있는 반투명 바.
+   배경은 .wrap::before가 그리고, 지금 있는 메뉴는 알약 모양 바탕으로 표시한다 (메인은 .ind가 미끄러지고, 상세 페이지는 a.on 자체).
+   바가 내용 위에 겹치도록 --hdh만큼 끌어올리고, 맨 위 영역(.hero · .ph)이 그만큼 안쪽 여백을 더 갖는다. */
+:root{--hdh:72px;--hd-bg:rgba(32,35,41,.68);--hd-ln:rgba(255,255,255,.1);--hd-sh:0 12px 32px -16px rgba(0,0,0,.7)}
+:root[data-theme=light]{--hd-bg:rgba(255,255,255,.76);--hd-ln:rgba(20,21,24,.12);--hd-sh:0 12px 32px -16px rgba(20,21,24,.35)}
+html{scroll-padding-top:92px}
+.hd{position:sticky;top:12px;z-index:40;margin:12px 0 calc(var(--hdh)*-1);pointer-events:none}
+.hd .wrap{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;min-height:60px;padding-inline:calc(max(4vw,16px) + 12px)}
+.hd .wrap::before{content:"";position:absolute;inset:0 max(4vw,16px);border:1px solid var(--hd-ln);border-radius:14px;background:var(--hd-bg);box-shadow:var(--hd-sh);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+.hd .wrap>*,.hd .hr>*{position:relative;pointer-events:auto}
+.logo{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:650;letter-spacing:-.01em}
+.logo b{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--btn);color:var(--btn-ink);font:600 14px var(--mono);letter-spacing:-.04em}
+/* 상태 불빛은 모노그램 모서리에 붙인다 */
+.logo i{position:absolute;left:29px;top:27px;width:9px;height:9px;border-radius:50%;background:var(--ok);outline:2px solid var(--sf);animation:led 2.4s infinite}
+@keyframes led{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.nav{position:relative;display:flex;gap:2px}
+.nav a{position:relative;z-index:1;display:flex;align-items:center;min-height:40px;padding:0 15px;border-radius:9px;font-size:15px;font-weight:500;color:var(--mut);transition:color .2s}
+.nav a:hover,.nav a.on{color:var(--ink)}
+.ind,.nav a[aria-current=page]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.ind{position:absolute;border-radius:9px;transition:left .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1)}
+.hd .hr{gap:10px;flex-wrap:nowrap}
+.hd .tg{width:40px;height:40px;border:0;border-radius:9px;background:none;color:var(--mut)}
+.hd .tg:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.hd .tg::before{content:"";position:absolute;left:-6px;top:11px;height:18px;border-left:1px solid var(--hd-ln)}
+@media(pointer:coarse){.nav a{min-height:44px}.hd .tg{width:44px;height:44px}}
+@media(max-width:600px){
+  :root{--hdh:118px}html{scroll-padding-top:134px}
+  .hd .wrap{flex-wrap:wrap;height:106px;align-content:center;padding-inline:26px}
+  .hd .tg::before{display:none}
+  .nav{justify-content:space-between}
+  .nav a{padding:0 10px;font-size:14px}
+}

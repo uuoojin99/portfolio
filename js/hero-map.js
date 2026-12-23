@@ -47,7 +47,7 @@
   const g = svg.getElementById('harc');
 
   const hero = host.parentElement;
-  const cols = [...hero.querySelectorAll('.hg > div')];
+  const cols = [...hero.querySelectorAll('.pfg > *, .cvb')]; // 메인: 사진 · 프로필 · 이력사항 박스
   const head = !cols.length, wrap = hero.querySelector('.wrap'); // head: 상세 페이지 상단 (박스 대신 글자 줄을 피해서 선을 긋는다)
   const layout = () => {
     const hb = hero.getBoundingClientRect(), w = hb.width, h = hb.height;
@@ -60,9 +60,11 @@
     // 대한민국 자리: 오른쪽 여백이 넉넉하면 그 가운데, 아니면 오른쪽 칸의 오른쪽 위 / 위쪽 띠 (2026-12-22 사용자 요청)
     const right = head ? rel(wrap.getBoundingClientRect(), 0)[2] - parseFloat(getComputedStyle(wrap).paddingRight) : Math.max(...box.map((b) => b[2] - 10)), margin = w - right;
     const x0 = margin >= 70 ? right + margin / 2 : right - 40;
-    const y0 = head ? 48 : Math.max(20, (box[0] ? box[0][1] + 10 : 60) * 0.72);
     const s = Math.max(w / MW, 9);                 // 지도 한 칸(px)
     const kc = toCol(KR[0]), kr = toRow(KR[1]);
+    // 세로 자리: 메인은 지도를 맨 위 영역의 세로 가운데로 내린다 (박스에 가려도 됨, 2026-12-23 사용자 요청).
+    // 세로로 긴 모바일에서는 첫 화면에서 벗어나지 않게 140px까지만 내린다
+    const y0 = head ? 108 : Math.min((h - ROWS * s) / 2, 140) + kr * s;
     const ox = x0 - kc * s, oy = y0 - kr * s;
     svg.getElementById('hmapDots').setAttribute('transform', `translate(${ox} ${oy}) scale(${s})`);
     const seen = (x, y) => x > 6 && x < w - 6 && y > 4 && y < h - 6 && !box.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);

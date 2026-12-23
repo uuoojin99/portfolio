@@ -17,11 +17,11 @@
    IDEA: NOC 관제 화면 — 링크 상태등, 흐르는 패킷, CLI 출력.
    PICTURE: 기업망 토폴로지 위로 패킷이 흐르고, 아래 콘솔이 show 명령을 타이핑.
    COLOUR/TYPE: 딥 네이비 바탕 · 시안 신호 · 초록 Link-Up · 호박색 준비중 / Pretendard + JetBrains Mono(CLI 전용).
-   LAYOUT: 히어로(소개 + 관제 패널) → 프로젝트 3 → 기술 → traceroute 자격증 → 연락. */
+   LAYOUT: 맨 위(프로필 + 이력사항) → About(traceroute 자격증 + 기술 패널) → 프로젝트 3 → 기술 → 연락. */
 :root{color-scheme:dark;--bg:#16181C;--bg2:#1A1C20;--sf:#1E2126;--line:rgba(255,255,255,.1);--lw:1px;--grid:var(--line);--ink:#EDEEF0;--mut:#9A9EA6;--pri:#2BC4E0;--ok:#34D399;--warn:#FBBF24;--btn:#EDEEF0;--btn-ink:#16181C;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Pretendard Variable',Pretendard,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
@@ -41,28 +41,15 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="css/modal.css">
-<link rel="stylesheet" href="css/hero-bg.css">
+<link rel="stylesheet" href="css/hero-fiber.css">
 <link rel="stylesheet" href="css/hero-panel.css">
 <link rel="stylesheet" href="css/backbone.css">
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/constellation.css">
+<link rel="stylesheet" href="css/header.css">
 </head>
 <body>
 
-<style>
-.hd{position:sticky;top:0;z-index:40;background:rgba(22,24,28,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:var(--lw) solid transparent;transition:border-color .3s}
-.hd.sc{border-bottom-color:var(--line)}
-.hd .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
-.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:4px;border:1px solid var(--pri);color:var(--pri);font:600 14px var(--mono)}
-.logo i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:led 2s infinite}
-@keyframes led{70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
-.nav{position:relative;display:flex;gap:4px;flex-wrap:wrap}
-.nav a{position:relative;padding:10px 14px;font-size:15px;color:var(--mut);border-radius:4px;transition:color .2s}
-.nav a:hover,.nav a.on{color:var(--ink)}
-.ind{position:absolute;bottom:4px;height:2px;background:var(--pri);border-radius:2px;transition:left .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 10px var(--pri)}
-@media(max-width:600px){.hd .wrap{padding-block:8px}.nav a{padding:8px 10px;font-size:14px}}
-</style>
 <header class="hd" id="hd">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="홈으로"><b>WJ</b>Woojin Lee<i aria-hidden="true"></i></a>
@@ -81,22 +68,13 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 </header>
 
 <style>
-.hero{position:relative;padding:clamp(40px,6vw,80px) 0 clamp(48px,6vw,72px);background:radial-gradient(900px 500px at 85% 10%,rgba(255,255,255,.035),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
-.hg{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px clamp(28px,4vw,56px);align-items:stretch}
-/* 소개 글 칸 = 오른쪽 토폴로지 패널과 같은 너비·높이의 박스 (2026-12-22). 테두리(.hbox)와 그리드 구멍은 이 칸 크기 그대로 */
-.hg>div:first-child{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,3vw,40px)}
-/* 그리드를 비운 소개 글 영역의 테두리: 시안을 옅게 섞은 선 (라이트에서도 --pri가 바뀌어 따로 덮어쓰지 않음) */
-.hbox{position:absolute;left:var(--tx,0px);top:var(--ty,0px);width:var(--tw,0px);height:var(--th,0px);border:var(--lw) solid color-mix(in srgb,var(--pri) 32%,var(--line));border-radius:6px;pointer-events:none;box-shadow:0 0 24px -12px color-mix(in srgb,var(--pri) 40%,transparent)}
-.st{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(52,211,153,.35);border-radius:3px;font-size:14px;color:var(--ok);background:rgba(52,211,153,.07)}
-.st i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:led 2s infinite}
-.hero h1{margin:20px 0 6px;font-size:clamp(40px,6vw,56px);line-height:1.05;letter-spacing:-.02em}
-.hero h1 small{display:block;font-size:clamp(18px,2vw,22px);font-weight:500;color:var(--mut);letter-spacing:0;margin-top:10px}
-.role{font-size:clamp(18px,2vw,21px);font-weight:600;color:var(--pri);margin:18px 0 0}
-.one{font-size:clamp(17px,1.7vw,19px);margin:10px 0 0;max-width:34ch;text-wrap:balance}
+.hero{position:relative;padding:calc(var(--hdh) + clamp(28px,4vw,52px)) 0 clamp(48px,6vw,72px);background:radial-gradient(900px 500px at 85% 10%,rgba(255,255,255,.035),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
+/* 맨 위 = 프로필 + 이력사항 (2026-12-23). 배경은 광케이블 다발(css/hero-fiber.css · js/hero-fiber.js)이고 이 영역 높이를 따라 커진다 */
+.hw{position:relative;z-index:1}
+.hw .pf{margin-top:0}
+.pft{margin:0 0 20px;font-size:clamp(36px,4.6vw,50px);line-height:1.1;letter-spacing:-.02em}
+.hw .sub{width:fit-content;padding:2px 8px;border-radius:3px;background:var(--bg)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:34px 0 0;padding:0;list-style:none;color:var(--mut);font-size:15px}
-.facts b{color:var(--ink);font-weight:700;margin-right:4px}
-.note{margin-top:18px;font-size:13px;color:#787C84}
 .panel{border:var(--lw) solid var(--line);border-radius:6px;background:linear-gradient(180deg,rgba(30,33,38,.92),rgba(22,24,28,.92));box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(43,196,224,.04) inset;overflow:hidden}
 .topo{display:block;width:100%;height:auto;padding:8px 8px 0}
 .topo .nd rect{fill:#1B1E22;stroke:#3B4047;stroke-width:1.2;transition:stroke .25s,fill .25s}
@@ -110,41 +88,8 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 .pk{fill:var(--pri);filter:drop-shadow(0 0 4px var(--pri))}
 .pk.w{fill:var(--warn);filter:drop-shadow(0 0 4px var(--warn))}
 @keyframes blink{50%{opacity:0}}
-@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr);row-gap:28px}.one{max-width:none}}
 @media(max-width:520px){.topo .el{display:none}}
 </style>
-<section class="hero" id="top">
-  <div class="hgrid" aria-hidden="true"></div><div class="hbox" aria-hidden="true"></div>
-  <div class="wrap hg">
-    <div>
-      <span class="st rv"><i aria-hidden="true"></i>Open to work · 신입 지원 중</span>
-      <h1 class="rv">이우진<small>Woojin Lee</small></h1>
-      <p class="role rv">Network Infrastructure Engineer</p>
-      <p class="one rv">패킷이 지나는 길을 설계하고, 장애의 원인을 끝까지 추적하는 인프라 엔지니어를 목표로 합니다.</p>
-      <div class="cta rv">
-        <a class="btn pri" href="#projects">프로젝트 보기 <span aria-hidden="true">→</span></a>
-        <a class="btn" href="#contact">연락하기</a>
-      </div>
-      <ul class="facts rv">
-        <li><b>3</b>프로젝트</li>
-        <li><b>1</b>준비 중</li>
-        <li><b>네트워크관리사 2급 · 리눅스마스터 2급</b>보유</li>
-      </ul>
-    </div>
-
-    <div class="panel hp rv" id="heroPanel" role="group" aria-label="할 수 있는 기술: 주제별 토폴로지와 설명">
-      <div class="hp-tabs" role="tablist" aria-label="기술 주제"></div>
-      <div class="hp-body" id="hpBody" role="tabpanel">
-        <div class="hp-stage"><svg class="hp-svg" viewBox="0 0 480 212" role="img" aria-label="기술별 구성도"></svg></div>
-        <div class="hp-tech" role="group" aria-label="기술 고르기"></div>
-        <p class="hp-desc"></p>
-        <div class="hp-term"><div class="hp-bar" aria-hidden="true"><i></i><i></i><i></i><span class="hp-ttl"></span></div><div class="hp-con"></div></div>
-      </div>
-    </div>
-    <p class="hp-more rv"><a class="btn hp-go" href="#projects">프로젝트 자세히 보기 <span aria-hidden="true">↓</span></a></p>
-  </div>
-</section>
-
 <style>
 .tr{margin-top:36px;border:var(--lw) solid var(--line);border-radius:5px;background:#111316;overflow:hidden}
 .trh{padding:14px 20px;border-bottom:var(--lw) solid var(--line);font:14px var(--mono);color:var(--mut)}
@@ -164,12 +109,12 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 @media(max-width:520px){.hop{grid-template-columns:2em minmax(0,1fr);gap:4px 12px}.hop .s{grid-column:2}}
 </style>
 <style>
-/* About (2026-12-23): 왼쪽 사진 + 오른쪽 프로필(같은 높이) → 이력사항 → 자격증 로드맵 */
+/* 프로필 (2026-12-23): 왼쪽 사진 + 오른쪽 프로필(같은 높이), 그 아래 이력사항 */
 .pf{margin-top:36px}
 .pfg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:stretch}
 .pfg img{display:block;width:240px;height:320px;border:var(--lw) solid var(--line);border-radius:5px;background:#fff}
 .pfg .bio{display:flex;flex-direction:column;padding-block:22px 12px}
-.pfg h3 small{font-size:15px;font-weight:500;color:var(--mut);white-space:nowrap}
+.pfg h1 small{font-size:15px;font-weight:500;color:var(--mut);white-space:nowrap}
 .pfg .kv{margin-top:6px;flex:1;display:flex;flex-direction:column}
 .pfg .kv li{flex:1 0 auto;align-items:center;padding:6px 0}
 /* 연락처: 버튼 모양 없이 글자만 나란히. 세 줄 표를 선으로 닫고 시안 라벨로 구분 */
@@ -179,9 +124,15 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 .pfc small{flex:none;font-size:14px;font-weight:600;color:var(--pri)}
 .pfc span{overflow-wrap:anywhere}
 .pfc i{font-style:normal}
-.cv .tr{margin-top:0}
+/* About (2026-12-23): 자격증 로드맵 + 기술 패널, 같은 너비 · 높이 */
+.ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,4vw,56px);margin-top:36px}
+.ag>div{display:flex;flex-direction:column}
+.ag .tr{margin-top:0;flex:1;display:flex;flex-direction:column}
+.ag .hop{flex:1 0 auto}
+.ag .hp{flex:1}
+@media(max-width:900px){.ag{grid-template-columns:minmax(0,1fr)}}
 .bio{padding:26px;border:var(--lw) solid var(--line);border-radius:5px;background:var(--sf)}
-.bio h3{margin:0 0 10px;font-size:19px}
+.bio h1{margin:0 0 10px;font-size:19px;line-height:1.65}
 .bio p{margin:0 0 12px;color:var(--mut)}
 .placeholder{border:1px dashed var(--warn);border-radius:4px;padding:12px 14px;color:var(--warn)!important;background:rgba(251,191,36,.05)}
 .kv{list-style:none;margin:18px 0 0;padding:0;border-top:var(--lw) solid var(--line)}
@@ -204,15 +155,15 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 @media(max-width:700px){.pfg{grid-template-columns:minmax(0,1fr);gap:16px}.pfg img{width:168px;height:224px}.pfg .kv b{width:5em}.pfg .kv li{padding:10px 0}}
 @media(max-width:520px){.cvb{padding:4px 20px}.cvg{grid-template-columns:minmax(0,1fr)}.cvg h3{color:var(--pri);font-size:15px}}
 </style>
-<section class="band" id="about">
-  <div class="wrap">
-    <div class="rv"><h2>About</h2><p class="lead">네트워크와 서버 인프라를 직접 설계·구축하고, 동작을 검증하며 배우고 있는 신입 엔지니어입니다.</p></div>
+<section class="hero" id="top">
+  <canvas class="fib" aria-hidden="true"></canvas>
+  <div class="wrap hw">
     <div class="pf rv">
-      <p class="sub">// 프로필</p>
+      <h2 class="pft">Profile</h2>
       <div class="pfg">
-        <img src="images/profile.jpg" width="354" height="472" alt="이우진 증명사진" decoding="async">
+        <img src="images/profile.jpg" width="354" height="472" alt="이우진 증명사진" fetchpriority="high">
         <div class="bio">
-        <h3>이우진 · Woojin Lee <small>만 27세</small></h3>
+        <h1>이우진 · Woojin Lee <small>만 27세</small></h1>
         <p>안정적인 네트워크 환경을 고민하고, 끊임없이 배우며 성장하는 엔지니어입니다.</p>
         <ul class="kv">
           <li><b>지원 분야</b><span>네트워크 인프라 엔지니어 (신입)</span></li>
@@ -258,14 +209,34 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
         </div>
       </div>
     </div>
-    <div class="cv">
-      <p class="sub">// 자격증 로드맵</p>
-      <div class="tr rv" id="tr">
-        <div class="trh">$ traceroute <b>career-path</b></div>
-        <div class="hop ok"><span class="n">1</span><div><h3>네트워크관리사 2급</h3><p>네트워크 기초 이론 · 실무</p></div><span class="s">● 취득</span></div>
-        <div class="hop ok"><span class="n">2</span><div><h3>리눅스마스터 2급</h3><p>Linux 시스템 관리</p></div><span class="s">● 취득</span></div>
-        <div class="hop pend"><span class="n">3</span><div><h3>CCNA</h3><p>Cisco 라우팅 · 스위칭</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
-        <div class="hop pend"><span class="n">4</span><div><h3>AWS-SAA</h3><p>AWS 클라우드 아키텍처</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap">
+    <div class="rv"><h2>About</h2><p class="lead">네트워크와 서버 인프라를 직접 설계·구축하고, 동작을 검증하며 배우고 있는 신입 엔지니어입니다.</p></div>
+    <div class="ag">
+      <div>
+        <p class="sub">// 자격증 로드맵</p>
+        <div class="tr rv" id="tr">
+          <div class="trh">$ traceroute <b>career-path</b></div>
+          <div class="hop ok"><span class="n">1</span><div><h3>네트워크관리사 2급</h3><p>네트워크 기초 이론 · 실무</p></div><span class="s">● 취득</span></div>
+          <div class="hop ok"><span class="n">2</span><div><h3>리눅스마스터 2급</h3><p>Linux 시스템 관리</p></div><span class="s">● 취득</span></div>
+          <div class="hop pend"><span class="n">3</span><div><h3>CCNA</h3><p>Cisco 라우팅 · 스위칭</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
+          <div class="hop pend"><span class="n">4</span><div><h3>AWS-SAA</h3><p>AWS 클라우드 아키텍처</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="sub">// 할 수 있는 기술</p>
+        <div class="panel hp rv" id="heroPanel" role="group" aria-label="할 수 있는 기술: 주제별 토폴로지와 설명">
+          <div class="hp-tabs" role="tablist" aria-label="기술 주제"></div>
+          <div class="hp-body" id="hpBody" role="tabpanel">
+            <div class="hp-stage"><svg class="hp-svg" viewBox="0 0 480 212" role="img" aria-label="기술별 구성도"></svg></div>
+            <div class="hp-tech" role="group" aria-label="기술 고르기"></div>
+            <p class="hp-desc"></p>
+            <div class="hp-term"><div class="hp-bar" aria-hidden="true"><i></i><i></i><i></i><span class="hp-ttl"></span></div><div class="hp-con"></div></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -569,12 +540,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{if(el.closest('.hero'))el.style.transitionDelay=(i*80)+'ms';io.observe(el)});
 
-/* 헤더 */
-const hd=$('#hd');addEventListener('scroll',()=>hd.classList.toggle('sc',scrollY>8),{passive:true});
-
 /* 네비 인디케이터 */
 const nav=$('#nav'),ind=$('#ind');
-const place=a=>{ind.style.left=a.offsetLeft+12+'px';ind.style.width=a.offsetWidth-24+'px';ind.style.top=a.offsetTop+a.offsetHeight-6+'px'};
+const place=a=>{ind.style.left=a.offsetLeft+'px';ind.style.width=a.offsetWidth+'px';ind.style.top=a.offsetTop+'px';ind.style.height=a.offsetHeight+'px'};
 const active=()=>nav.querySelector('a.on');
 nav.querySelectorAll('a').forEach(a=>{a.addEventListener('mouseenter',()=>place(a));a.addEventListener('focus',()=>place(a))});
 nav.addEventListener('mouseleave',()=>place(active()));
@@ -595,15 +563,6 @@ addEventListener('scroll',spy,{passive:true});spy();
 
 /* 이메일 복사 */
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#mail').textContent);say('이메일 주소를 복사했습니다')}catch(_){say('복사가 막혀 있습니다. 주소를 직접 선택해 주세요')}});
-
-/* 히어로 그리드: 왼쪽 소개 글 영역은 그리드를 비운다 (.hgrid 마스크 구멍) */
-{
-  const hero=$('.hero'),txt=$('.hg>div');
-  const hole=()=>{const h=hero.getBoundingClientRect(),t=txt.getBoundingClientRect(),p=0;
-    hero.style.setProperty('--tx',Math.max(t.left-h.left-p,0)+'px');hero.style.setProperty('--ty',Math.max(t.top-h.top-p,0)+'px');
-    hero.style.setProperty('--tw',t.width+p*2+'px');hero.style.setProperty('--th',t.height+p*2+'px')};
-  new ResizeObserver(hole).observe(hero);document.fonts&&document.fonts.ready.then(hole);hole();
-}
 
 /* 프로젝트 더보기 */
 const pm=$('#pmore'),px=$('#pextra');
@@ -691,8 +650,8 @@ document.querySelectorAll('svg.mt[data-mt]').forEach(svg=>{
 <script src="js/modal.js"></script>
 <script src="js/shots.js"></script>
 <script src="js/card-deck.js"></script>
+<script src="js/hero-fiber.js"></script>
 <script src="js/hero-panel.js"></script>
-<script src="js/hero-map.js"></script>
 <script src="js/backbone.js"></script>
 <script src="js/constellation.js"></script>
 <script src="js/theme.js"></script>
