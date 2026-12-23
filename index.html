@@ -128,7 +128,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
       <ul class="facts rv">
         <li><b>3</b>프로젝트</li>
         <li><b>1</b>준비 중</li>
-        <li><b>네트워크관리사 2급</b>보유</li>
+        <li><b>네트워크관리사 2급 · 리눅스마스터 2급</b>보유</li>
       </ul>
     </div>
 
@@ -160,18 +160,26 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 .hop.pend .s i{font-style:normal;animation:blink 1.4s steps(1) infinite}
 .js .hop{opacity:0;transform:translateX(-12px);transition:opacity .5s,transform .5s}
 .js .tr.in .hop{opacity:1;transform:none}
-.js .tr.in .hop:nth-child(3){transition-delay:.25s}.js .tr.in .hop:nth-child(4){transition-delay:.5s}
+.js .tr.in .hop:nth-child(3){transition-delay:.25s}.js .tr.in .hop:nth-child(4){transition-delay:.5s}.js .tr.in .hop:nth-child(5){transition-delay:.75s}
 @media(max-width:520px){.hop{grid-template-columns:2em minmax(0,1fr);gap:4px 12px}.hop .s{grid-column:2}}
 </style>
 <style>
-.ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,4vw,56px);margin-top:36px;align-items:stretch}
-/* 양쪽 균형 (2026-12-22): 히어로와 같은 칸 간격, 두 칸 모두 라벨 + 같은 높이의 박스. 남는 높이는 줄마다 고르게 나눈다 */
-.ag>div{display:flex;flex-direction:column}
-.ag .bio,.ag .tr{flex:1;display:flex;flex-direction:column}
-.ag .kv{flex:1;display:flex;flex-direction:column}
-.ag .kv li{flex:1 0 auto;align-items:center}
-.ag .kv li:last-child{border-bottom:0;padding-bottom:0}
-.ag .hop{flex:1 0 auto}
+/* About (2026-12-23): 왼쪽 사진 + 오른쪽 프로필(같은 높이) → 이력사항 → 자격증 로드맵 */
+.pf{margin-top:36px}
+.pfg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:stretch}
+.pfg img{display:block;width:240px;height:320px;border:var(--lw) solid var(--line);border-radius:5px;background:#fff}
+.pfg .bio{display:flex;flex-direction:column;padding-block:22px 12px}
+.pfg h3 small{font-size:15px;font-weight:500;color:var(--mut);white-space:nowrap}
+.pfg .kv{margin-top:6px;flex:1;display:flex;flex-direction:column}
+.pfg .kv li{flex:1 0 auto;align-items:center;padding:6px 0}
+/* 연락처: 버튼 모양 없이 글자만 나란히. 세 줄 표를 선으로 닫고 시안 라벨로 구분 */
+.pfc{display:flex;flex-wrap:wrap;gap:0 36px;margin-top:10px}
+.pfc a{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:15px;transition:color .2s}
+.pfc a:hover span{color:var(--pri);text-decoration:underline;text-underline-offset:4px}
+.pfc small{flex:none;font-size:14px;font-weight:600;color:var(--pri)}
+.pfc span{overflow-wrap:anywhere}
+.pfc i{font-style:normal}
+.cv .tr{margin-top:0}
 .bio{padding:26px;border:var(--lw) solid var(--line);border-radius:5px;background:var(--sf)}
 .bio h3{margin:0 0 10px;font-size:19px}
 .bio p{margin:0 0 12px;color:var(--mut)}
@@ -180,34 +188,84 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
 .kv li{display:flex;gap:12px;padding:10px 0;border-bottom:var(--lw) solid var(--line);font-size:15px}
 .kv b{flex:none;width:6.6em;font-weight:600}
 .kv span{color:var(--mut)}
-.ag .tr{margin-top:0}
+/* 이력사항. 색은 변수만 써서 라이트 덮어쓰기 없음 */
+.cv{margin-top:28px}
+.cvb{border:var(--lw) solid var(--line);border-radius:5px;background:var(--sf);padding:4px 26px}
+.cvg{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:4px 12px;padding:18px 0;border-bottom:var(--lw) solid var(--line)}
+.cvg:last-child{border-bottom:0}
+.cvg h3{margin:0;font-size:16px;line-height:1.65}
+.cvg ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cvg li{display:grid;grid-template-columns:12em minmax(0,1fr) auto;gap:2px 20px;align-items:baseline;font-size:15px}
+.cvg time{font:14px var(--mono);color:var(--mut);white-space:nowrap}
+.cvg b{font-weight:600}
+.cvg li>span{color:var(--mut)}
 .sub{margin:0 0 12px;font:13px var(--mono);color:var(--mut)}
-@media(max-width:900px){.ag{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.cvg li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.pfg{grid-template-columns:minmax(0,1fr);gap:16px}.pfg img{width:168px;height:224px}.pfg .kv b{width:5em}.pfg .kv li{padding:10px 0}}
+@media(max-width:520px){.cvb{padding:4px 20px}.cvg{grid-template-columns:minmax(0,1fr)}.cvg h3{color:var(--pri);font-size:15px}}
 </style>
 <section class="band" id="about">
   <div class="wrap">
     <div class="rv"><h2>About</h2><p class="lead">네트워크와 서버 인프라를 직접 설계·구축하고, 동작을 검증하며 배우고 있는 신입 엔지니어입니다.</p></div>
-    <div class="ag">
-      <div class="rv">
-        <p class="sub">// 프로필</p>
+    <div class="pf rv">
+      <p class="sub">// 프로필</p>
+      <div class="pfg">
+        <img src="images/profile.jpg" width="354" height="472" alt="이우진 증명사진" decoding="async">
         <div class="bio">
-        <h3>이우진 · Woojin Lee</h3>
+        <h3>이우진 · Woojin Lee <small>만 27세</small></h3>
         <p>안정적인 네트워크 환경을 고민하고, 끊임없이 배우며 성장하는 엔지니어입니다.</p>
         <ul class="kv">
           <li><b>지원 분야</b><span>네트워크 인프라 엔지니어 (신입)</span></li>
           <li><b>관심 영역</b><span>기업 네트워크 · Windows/Linux 서버 · 클라우드</span></li>
           <li><b>실습 환경</b><span>Cisco Packet Tracer · Windows Server · Linux · Docker · AWS</span></li>
         </ul>
+        <div class="pfc">
+          <a href="mailto:lwj0514@naver.com"><small>이메일</small><span>lwj0514@naver.com</span></a>
+          <a href="https://github.com/uuoojin99" target="_blank" rel="noopener"><small>GitHub</small><span>github.com/uuoojin99 <i aria-hidden="true">↗</i></span></a>
+        </div>
         </div>
       </div>
-      <div class="rv">
-        <p class="sub">// 자격증 로드맵</p>
-    <div class="tr rv" id="tr">
-          <div class="trh">$ traceroute <b>career-path</b></div>
-          <div class="hop ok"><span class="n">1</span><div><h3>네트워크관리사 2급</h3><p>네트워크 기초 이론 · 실무</p></div><span class="s">● 취득</span></div>
-          <div class="hop pend"><span class="n">2</span><div><h3>리눅스마스터 2급</h3><p>Linux 시스템 관리</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
-          <div class="hop pend"><span class="n">3</span><div><h3>CCNA</h3><p>Cisco 라우팅 · 스위칭</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
+    </div>
+    <div class="cv rv">
+      <p class="sub">// 이력사항</p>
+      <div class="cvb">
+        <div class="cvg">
+          <h3>학력</h3>
+          <ul>
+            <li><time>2019.03 ~ 2025.08</time><b>강원대학교(춘천) 동물산업융합학과</b><span>4년제 · 졸업</span></li>
+            <li><time>2015.03 ~ 2018.02</time><b>선덕고등학교</b><span>졸업</span></li>
+          </ul>
         </div>
+        <div class="cvg">
+          <h3>교육</h3>
+          <ul>
+            <li><time>2026.08 ~ 2027.03</time><b>실무 중심 정보보안&amp;클라우드 네트워크 전문가 양성과정</b><span>더조은컴퓨터아카데미</span></li>
+          </ul>
+        </div>
+        <div class="cvg">
+          <h3>자격증</h3>
+          <ul>
+            <li><time>2026.11</time><b>리눅스마스터 2급</b><span>한국정보통신인력개발센터</span></li>
+            <li><time>2026.10</time><b>네트워크관리사 2급</b><span>한국정보통신자격협회</span></li>
+            <li><time>2023.01</time><b>2종보통운전면허</b><span>경찰청(운전면허시험관리단)</span></li>
+          </ul>
+        </div>
+        <div class="cvg">
+          <h3>병역</h3>
+          <ul>
+            <li><time>2020.05 ~ 2021.11</time><b>육군 병장 만기전역</b><span>군필</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="cv">
+      <p class="sub">// 자격증 로드맵</p>
+      <div class="tr rv" id="tr">
+        <div class="trh">$ traceroute <b>career-path</b></div>
+        <div class="hop ok"><span class="n">1</span><div><h3>네트워크관리사 2급</h3><p>네트워크 기초 이론 · 실무</p></div><span class="s">● 취득</span></div>
+        <div class="hop ok"><span class="n">2</span><div><h3>리눅스마스터 2급</h3><p>Linux 시스템 관리</p></div><span class="s">● 취득</span></div>
+        <div class="hop pend"><span class="n">3</span><div><h3>CCNA</h3><p>Cisco 라우팅 · 스위칭</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
+        <div class="hop pend"><span class="n">4</span><div><h3>AWS-SAA</h3><p>AWS 클라우드 아키텍처</p></div><span class="s"><i>* * *</i> 준비 중</span></div>
       </div>
     </div>
   </div>
